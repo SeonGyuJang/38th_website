@@ -30,7 +30,7 @@
     .mini-timeline {
         position: relative;
         height: 10px;
-        background: #eef0f2;
+        background: var(--surface-2);
         border-radius: 5px;
         overflow: hidden;
         margin-top: 14px;
@@ -45,7 +45,7 @@
         position: absolute;
         top: 14px;
         font-size: 0.68rem;
-        color: #bbb;
+        color: var(--text-tertiary);
         font-weight: 600;
         transform: translateX(-50%);
     }
@@ -64,7 +64,7 @@
     }
     .modal-overlay.active { display: flex; animation: fadeIn 0.25s ease; }
     .modal-content {
-        background: white;
+        background: var(--surface);
         border-radius: var(--radius);
         max-width: 580px;
         width: 100%;
@@ -78,31 +78,31 @@
     .form-input {
         width: 100%;
         padding: 12px 16px;
-        border: 1.5px solid #e5e5e5;
+        border: 1.5px solid var(--border-light);
         border-radius: var(--radius);
         font-size: 0.95rem;
         transition: border-color 0.2s, box-shadow 0.2s;
         outline: none;
         box-sizing: border-box;
         font-family: inherit;
-        color: #0a0a0a;
+        color: var(--text-primary);
     }
     .form-input:focus {
-        border-color: var(--ink);
-        box-shadow: 0 0 0 3px rgba(0, 0, 0,0.1);
+        border-color: var(--line-strong);
+        box-shadow: 0 0 0 3px rgba(var(--veil), 0.1);
     }
     .form-label {
         display: block;
         font-size: 0.875rem;
         font-weight: 700;
-        color: #444;
+        color: var(--text-secondary);
         margin-bottom: 6px;
     }
-    .form-label .required { color: var(--ink); margin-left: 2px; }
+    .form-label .required { color: var(--text-primary); margin-left: 2px; }
 
     /* ── 시간 그리드 ── */
     .time-grid {
-        border: 1.5px solid #e5e5e5;
+        border: 1.5px solid var(--border-light);
         border-radius: var(--radius);
         overflow: hidden;
         user-select: none;
@@ -111,7 +111,7 @@
     .time-row {
         display: grid;
         grid-template-columns: 46px 1fr 1fr;
-        border-bottom: 1px solid #f0f0f0;
+        border-bottom: 1px solid var(--border-light);
     }
     .time-row:last-child { border-bottom: none; }
     .tg-label {
@@ -120,9 +120,9 @@
         justify-content: center;
         font-size: 0.72rem;
         font-weight: 700;
-        color: #aaa;
-        background: #fafafa;
-        border-right: 1px solid #f0f0f0;
+        color: var(--text-tertiary);
+        background: var(--surface-2);
+        border-right: 1px solid var(--border-light);
         padding: 0 4px;
     }
     .tg-slot {
@@ -130,10 +130,10 @@
         min-height: 42px;
         font-size: 0.72rem;
         font-weight: 600;
-        color: #666;
+        color: var(--text-secondary);
         cursor: pointer;
         transition: background 0.12s, color 0.12s;
-        border-left: 1px solid #f0f0f0;
+        border-left: 1px solid var(--border-light);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -142,9 +142,9 @@
         position: relative;
     }
     .tg-slot.available:hover,
-    .tg-slot.hover-valid  { background: rgba(0, 0, 0,0.1); color: var(--ink); }
-    .tg-slot.hover-invalid { background: rgba(200,200,200,0.15); color: #ccc; }
-    .tg-slot.selected     { background: var(--ink) !important; color: white !important; }
+    .tg-slot.hover-valid  { background: rgba(var(--veil), 0.1); color: var(--text-primary); }
+    .tg-slot.hover-invalid { background: rgba(200,200,200,0.15); color: var(--text-tertiary); }
+    .tg-slot.selected     { background: var(--plate) !important; color: var(--on-plate) !important; }
     .tg-slot.start-dot::after,
     .tg-slot.end-dot::after {
         content: '';
@@ -154,25 +154,25 @@
         transform: translateX(-50%);
         width: 4px;
         height: 4px;
-        background: rgba(255,255,255,0.7);
+        background: currentColor;
         border-radius: 50%;
     }
     .tg-slot.booked {
-        background: var(--ink-soft);
-        color: white;
+        background: var(--pill-hover);
+        color: var(--on-pill);
         cursor: not-allowed;
         font-size: 0.72rem;
     }
     .tg-slot.pending-slot {
-        background: white;
-        color: var(--ink);
-        box-shadow: inset 0 0 0 1px var(--ink);
+        background: var(--surface);
+        color: var(--text-primary);
+        box-shadow: inset 0 0 0 1px var(--line-strong);
         cursor: not-allowed;
         font-size: 0.72rem;
     }
     .tg-slot.unavailable {
-        background: repeating-linear-gradient(45deg,#ffffff 0 4px,#d0d0d0 4px 6px);
-        color: var(--ink);
+        background: repeating-linear-gradient(45deg,var(--surface) 0 5px,#5c5a59 5px 7px);
+        color: var(--text-primary);
         cursor: not-allowed;
         font-size: 0.72rem;
     }
@@ -185,7 +185,7 @@
         gap: 10px;
         padding: 12px 16px;
         border-radius: var(--radius);
-        background: #f5f5f7;
+        background: var(--surface-2);
         margin-top: 10px;
         font-size: 0.875rem;
         min-height: 44px;
@@ -251,22 +251,22 @@
     .meeting-container { padding-top: 72px !important; padding-bottom: 60px !important; }
 }
 </style>
-{% call page_head('Meeting Room', '회의실 대관', '날짜를 고른 뒤 시간 블록을 눌러 대관을 신청하세요') %}<a href="{{ url_for('meeting_room_cancel') }}" class="btn btn-invert btn-small">예약 조회 · 취소</a>{% endcall %}
+{% call page_head('회의실 대관', '날짜를 고른 뒤 시간 블록을 눌러 대관을 신청하세요') %}<a href="{{ url_for('meeting_room_cancel') }}" class="btn btn-invert btn-small">예약 조회 · 취소</a>{% endcall %}
 <div class="container meeting-container" style="padding-top: clamp(40px, 7vw, 72px); padding-bottom: 100px;">
 
 
     <!-- 날짜 선택 (주간 뷰) -->
     <div style="margin-bottom: 40px; animation: fadeInUp 0.5s cubic-bezier(0.16,1,0.3,1) 0.05s backwards;">
-        <div style="background: white; border-radius: var(--radius); padding: 20px 20px 20px; box-shadow: 0 2px 16px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.06);">
+        <div style="background: var(--surface); border-radius: var(--radius); padding: 20px 20px 20px; box-shadow: 0 2px 16px rgba(0,0,0,0.04); border: 1px solid var(--border-light);">
             <div class="week-nav-row" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
-                <h3 class="week-nav-title" style="margin: 0; font-size: 1.1rem; font-weight: 700; color: #0a0a0a;">날짜 선택</h3>
+                <h3 class="week-nav-title" style="margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--text-primary);">날짜 선택</h3>
                 <div style="display: flex; gap: 6px; align-items: center;">
-                    <a href="{{ url_for('meeting_room', date=prev_week.strftime('%Y-%m-%d')) }}" class="week-date-btn week-nav-btn" style="padding: 8px 13px; background: #f5f5f7; border-radius: var(--radius); color: #555; font-size: 0.85rem; font-weight: 600;">← 이전</a>
-                    <a href="{{ url_for('meeting_room', date=today.strftime('%Y-%m-%d')) }}"    class="week-date-btn week-nav-btn" style="padding: 8px 13px; background: var(--ink); border-radius: var(--radius); color: white; font-size: 0.85rem; font-weight: 600;">오늘</a>
+                    <a href="{{ url_for('meeting_room', date=prev_week.strftime('%Y-%m-%d')) }}" class="week-date-btn week-nav-btn" style="padding: 8px 13px; background: var(--surface-2); border-radius: var(--radius); color: var(--text-secondary); font-size: 0.85rem; font-weight: 600;">← 이전</a>
+                    <a href="{{ url_for('meeting_room', date=today.strftime('%Y-%m-%d')) }}"    class="week-date-btn week-nav-btn" style="padding: 8px 13px; background: var(--pill); border-radius: var(--radius); color: var(--on-pill); font-size: 0.85rem; font-weight: 600;">오늘</a>
                 {% if next_week <= max_date %}
-                    <a href="{{ url_for('meeting_room', date=next_week.strftime('%Y-%m-%d')) }}" class="week-date-btn week-nav-btn" style="padding: 8px 13px; background: #f5f5f7; border-radius: var(--radius); color: #555; font-size: 0.85rem; font-weight: 600;">다음 →</a>
+                    <a href="{{ url_for('meeting_room', date=next_week.strftime('%Y-%m-%d')) }}" class="week-date-btn week-nav-btn" style="padding: 8px 13px; background: var(--surface-2); border-radius: var(--radius); color: var(--text-secondary); font-size: 0.85rem; font-weight: 600;">다음 →</a>
                 {% else %}
-                    <span class="week-nav-btn" style="padding: 8px 13px; background: #f0f0f0; border-radius: var(--radius); color: #ccc; font-size: 0.85rem; font-weight: 600; cursor: not-allowed;" title="2주 앞까지만 조회 가능합니다">다음 →</span>
+                    <span class="week-nav-btn" style="padding: 8px 13px; background: var(--surface-2); border-radius: var(--radius); color: var(--text-tertiary); font-size: 0.85rem; font-weight: 600; cursor: not-allowed;" title="2주 앞까지만 조회 가능합니다">다음 →</span>
                 {% endif %}
                 </div>
             </div>
@@ -280,22 +280,22 @@
                 {% set is_beyond   = d > max_date %}
                 {% if is_beyond and not is_selected %}
                 <span class="week-date-cell" style="display:flex;flex-direction:column;align-items:center;padding:12px 4px;border-radius:var(--radius);
-                             background:#f0f0f0;border:2px solid transparent;opacity:0.35;cursor:not-allowed;"
+                             background:var(--surface-2);border:2px solid transparent;opacity:0.35;cursor:not-allowed;"
                       title="2주 앞까지만 예약 가능합니다">
-                    <span class="day-label" style="font-size:0.75rem;font-weight:700;color:#bbb;margin-bottom:4px;">{{ day_names[loop.index0] }}</span>
-                    <span class="day-num" style="font-size:1.1rem;font-weight:800;color:#ccc;">{{ d.day }}</span>
-                    <span class="day-md" style="font-size:0.7rem;color:#ddd;">{{ d.strftime('%m/%d') }}</span>
+                    <span class="day-label" style="font-size:0.75rem;font-weight:700;color:var(--text-tertiary);margin-bottom:4px;">{{ day_names[loop.index0] }}</span>
+                    <span class="day-num" style="font-size:1.1rem;font-weight:800;color:var(--text-tertiary);">{{ d.day }}</span>
+                    <span class="day-md" style="font-size:0.7rem;color:var(--text-tertiary);">{{ d.strftime('%m/%d') }}</span>
                 </span>
                 {% else %}
                 <a href="{{ url_for('meeting_room', date=d.strftime('%Y-%m-%d')) }}" class="week-date-btn week-date-cell"
                    style="display:flex;flex-direction:column;align-items:center;padding:12px 4px;border-radius:var(--radius);
-                          background:{{ 'var(--ink)' if is_selected else '#f5f5f7' }};
-                          border:2px solid {{ 'var(--ink)' if is_selected else ('rgba(0, 0, 0,0.3)' if is_today else 'transparent') }};
+                          background:{{ 'var(--plate)' if is_selected else 'var(--surface-2)' }};
+                          border:2px solid {{ 'var(--plate)' if is_selected else ('var(--border-color)' if is_today else 'transparent') }};
                           opacity:{{ '0.4' if is_past and not is_selected else '1' }};
                           text-decoration:none;">
-                    <span class="day-label" style="font-size:0.75rem;font-weight:700;color:{{ 'rgba(255,255,255,0.8)' if is_selected else ('#888' if is_past else '#666') }};margin-bottom:4px;">{{ day_names[loop.index0] }}</span>
-                    <span class="day-num" style="font-size:1.1rem;font-weight:800;color:{{ 'white' if is_selected else ('var(--ink)' if is_today else ('#999' if is_past else '#0a0a0a')) }};">{{ d.day }}</span>
-                    <span class="day-md" style="font-size:0.7rem;color:{{ 'rgba(255,255,255,0.7)' if is_selected else '#aaa' }};">{{ d.strftime('%m/%d') }}</span>
+                    <span class="day-label" style="font-size:0.75rem;font-weight:700;color:{{ 'var(--on-plate)' if is_selected else ('var(--text-tertiary)' if is_past else 'var(--text-secondary)') }};margin-bottom:4px;">{{ day_names[loop.index0] }}</span>
+                    <span class="day-num" style="font-size:1.1rem;font-weight:800;color:{{ 'var(--on-plate)' if is_selected else ('var(--text-primary)' if is_today else ('var(--text-tertiary)' if is_past else 'var(--text-primary)')) }};">{{ d.day }}</span>
+                    <span class="day-md" style="font-size:0.7rem;color:{{ 'var(--on-plate)' if is_selected else 'var(--text-tertiary)' }};">{{ d.strftime('%m/%d') }}</span>
                 </a>
                 {% endif %}
                 {% endfor %}
@@ -306,8 +306,8 @@
 
     <!-- 선택 날짜 -->
     <div style="margin-bottom: 28px; animation: fadeInUp 0.5s cubic-bezier(0.16,1,0.3,1) 0.1s backwards;">
-        <h2 style="font-size: 1.4rem; font-weight: 800; color: #0a0a0a; margin: 0;">
-            <span style="color: var(--ink);">{{ selected_date.strftime('%Y년 %m월 %d일') }}</span>
+        <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-primary); margin: 0;">
+            <span style="color: var(--text-primary);">{{ selected_date.strftime('%Y년 %m월 %d일') }}</span>
             {% set day_names_short = ['월','화','수','목','금','토','일'] %}
             ({{ day_names_short[selected_date.weekday()] }}) 회의실 현황
         </h2>
@@ -315,14 +315,14 @@
 
     <!-- 범례 -->
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px;animation: fadeInUp 0.5s cubic-bezier(0.16,1,0.3,1) 0.12s backwards;">
-        <span style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:#555;font-weight:600;">
-            <span style="width:14px;height:14px;background:white;border-radius:3px;display:inline-block;border:1px solid var(--ink);"></span>이용 가능
+        <span style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--text-secondary);font-weight:600;">
+            <span style="width:14px;height:14px;background:var(--surface);border-radius:3px;display:inline-block;border:1px solid var(--line-strong);"></span>이용 가능
         </span>
-        <span style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:#555;font-weight:600;">
-            <span style="width:14px;height:14px;background:var(--ink);border-radius:3px;display:inline-block;"></span>예약됨
+        <span style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--text-secondary);font-weight:600;">
+            <span style="width:14px;height:14px;background:var(--pill);border-radius:3px;display:inline-block;"></span>예약됨
         </span>
-        <span style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:#555;font-weight:600;">
-            <span style="width:14px;height:14px;background:repeating-linear-gradient(45deg,#ffffff 0 4px,#d0d0d0 4px 6px);border:1px solid var(--ink);border-radius:3px;display:inline-block;"></span>이용 불가
+        <span style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--text-secondary);font-weight:600;">
+            <span style="width:14px;height:14px;background:repeating-linear-gradient(45deg,var(--surface) 0 5px,#5c5a59 5px 7px);border:1px solid var(--line-strong);border-radius:3px;display:inline-block;"></span>이용 불가
         </span>
     </div>
 
@@ -332,7 +332,7 @@
     <div class="rooms-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-bottom:48px;">
         {% for room_num in [1,2,3,4] %}
         {% set room_bookings = rooms[room_num] %}
-        <div class="room-card" style="background:white;border-radius:var(--radius);overflow:hidden;border:1.5px solid #e8e8ed;box-shadow:0 2px 12px rgba(0,0,0,0.04);animation-delay:{{ loop.index0 * 0.05 }}s;">
+        <div class="room-card" style="background:var(--surface);border-radius:var(--radius);overflow:hidden;border:1.5px solid var(--border-light);box-shadow:0 2px 12px rgba(0,0,0,0.04);animation-delay:{{ loop.index0 * 0.05 }}s;">
 
             <!-- 룸 사진 -->
             <div class="room-card-photo" style="position:relative;height:160px;overflow:hidden;">
@@ -340,7 +340,7 @@
                      alt="학생회관 {{ ROOM_NAMES[room_num] }}"
                      style="width:100%;height:100%;object-fit:cover;">
                 <div style="position:absolute;bottom:0;left:0;right:0;padding:10px 16px;background:linear-gradient(to top,rgba(0,0,0,0.55) 0%,transparent 100%);">
-                    <span class="room-card-title" style="color:white;font-size:1.05rem;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,0.3);">학생회관 {{ ROOM_NAMES[room_num] }}</span>
+                    <span class="room-card-title" style="color:var(--on-pill);font-size:1.05rem;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,0.3);">학생회관 {{ ROOM_NAMES[room_num] }}</span>
                 </div>
             </div>
 
@@ -349,20 +349,20 @@
             <!-- 헤더 -->
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
                 <div>
-                    <div style="font-size:1.05rem;font-weight:800;color:#0a0a0a;">학생회관 {{ ROOM_NAMES[room_num] }}</div>
+                    <div style="font-size:1.05rem;font-weight:800;color:var(--text-primary);">학생회관 {{ ROOM_NAMES[room_num] }}</div>
                     {% if selected_date < today %}
-                    <div style="font-size:0.78rem;color:#aaa;font-weight:600;">지난 날짜</div>
+                    <div style="font-size:0.78rem;color:var(--text-tertiary);font-weight:600;">지난 날짜</div>
                     {% elif not room_bookings %}
-                    <div style="font-size:0.78rem;color:#0a0a0a;font-weight:700;">전 시간 이용 가능</div>
+                    <div style="font-size:0.78rem;color:var(--text-primary);font-weight:700;">전 시간 이용 가능</div>
                     {% else %}
-                    <div style="font-size:0.78rem;color:#0a0a0a;font-weight:700;">{{ room_bookings|length }}건 예약</div>
+                    <div style="font-size:0.78rem;color:var(--text-primary);font-weight:700;">{{ room_bookings|length }}건 예약</div>
                     {% endif %}
                 </div>
                 {% if selected_date >= today %}
                 <button onclick="openBookingModal({{ room_num }}, '{{ selected_date.strftime('%Y-%m-%d') }}')"
-                        style="padding:9px 16px;background:var(--ink);color:white;border:none;border-radius:var(--radius);font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;white-space:nowrap;flex-shrink:0;"
-                        onmouseover="this.style.background='#0a0a0a';this.style.transform='translateY(-1px)';"
-                        onmouseout="this.style.background='var(--ink)';this.style.transform='translateY(0)';">
+                        style="padding:9px 16px;background:var(--pill);color:var(--on-pill);border:none;border-radius:var(--radius);font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;white-space:nowrap;flex-shrink:0;"
+                        onmouseover="this.style.background='var(--pill)';this.style.transform='translateY(-1px)';"
+                        onmouseout="this.style.background='var(--pill)';this.style.transform='translateY(0)';">
                     신청하기
                 </button>
                 {% endif %}
@@ -372,7 +372,7 @@
             <div style="padding-bottom: 20px;">
                 <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
                     {% for label in ['00', '06', '12', '18', '24'] %}
-                    <span style="font-size:0.65rem;color:#bbb;font-weight:700;">{{ label }}</span>
+                    <span style="font-size:0.65rem;color:var(--text-tertiary);font-weight:700;">{{ label }}</span>
                     {% endfor %}
                 </div>
                 <div class="mini-timeline">
@@ -383,7 +383,7 @@
                     {% set e_mins = ep[0]|int * 60 + ep[1]|int %}
                     {% set left_pct = (s_mins / 1440 * 100)|round(2) %}
                     {% set width_pct = ((e_mins - s_mins) / 1440 * 100)|round(2) %}
-                    <div class="mini-block" style="left:{{ left_pct }}%;width:{{ width_pct }}%;background:{{ '#0a0a0a' if booking.status == 'approved' else '#8a8a8a' }};"></div>
+                    <div class="mini-block" style="left:{{ left_pct }}%;width:{{ width_pct }}%;background:{{ 'var(--pill)' if booking.status == 'approved' else 'var(--line-strong)' }};"></div>
                     {% endfor %}
                 </div>
             </div>
@@ -394,7 +394,7 @@
                 {% for booking in room_bookings | sort(attribute='start_time') %}
                 {% set is_admin_booking = booking.organization == '__ADMIN__' %}
                 {% set outlined = is_admin_booking or booking.status == 'pending' %}
-                <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:var(--radius);font-weight:700;box-shadow:inset 0 0 0 1px var(--ink);{{ 'background:white;color:var(--ink);' if outlined else 'background:var(--ink);color:white;' }}">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:var(--radius);font-weight:700;box-shadow:inset 0 0 0 1px var(--line-strong);{{ 'background:var(--surface);color:var(--text-primary);' if outlined else 'background:var(--pill);color:var(--on-pill);' }}">
                     <span style="font-size:0.85rem;">{{ booking.start_time }} ~ {{ booking.end_time }}</span>
                     <span style="font-size:0.78rem;">
                         {{ '관리자 예약' if is_admin_booking else ('검토 중' if booking.status == 'pending' else '예약됨') }}
@@ -404,7 +404,7 @@
             </div>
             {% else %}
             <div style="display:flex;align-items:center;justify-content:center;height:56px;border-radius:var(--radius);border:1px solid var(--border-color);">
-                <p style="margin:0;color:#0a0a0a;font-size:0.85rem;font-weight:700;">
+                <p style="margin:0;color:var(--text-primary);font-size:0.85rem;font-weight:700;">
                     {% if selected_date < today %}이용 기록 없음{% else %}전 시간 이용 가능{% endif %}
                 </p>
             </div>
@@ -416,9 +416,9 @@
     </div>
 
     <!-- 안내 사항 -->
-    <div style="background:white;border-radius:var(--radius);padding:28px;border:1px solid #e8e8ed;animation: fadeInUp 0.5s cubic-bezier(0.16,1,0.3,1) 0.25s backwards;">
-        <h3 style="margin:0 0 16px 0;font-size:1rem;font-weight:700;color:#0a0a0a;display:flex;align-items:center;gap:8px;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <div style="background:var(--surface);border-radius:var(--radius);padding:28px;border:1px solid var(--border-light);animation: fadeInUp 0.5s cubic-bezier(0.16,1,0.3,1) 0.25s backwards;">
+        <h3 style="margin:0 0 16px 0;font-size:1rem;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:8px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             대관 안내
         </h3>
         <ul style="margin:0;padding-left:20px;color:var(--text-secondary);font-size:0.9rem;line-height:2;">
@@ -428,8 +428,8 @@
             <li>대관 신청 가능 기간 : <strong>오늘부터 2주까지 대관 예약 가능</strong> ({{ today.strftime('%Y.%m.%d') }} ~ {{ max_date.strftime('%Y.%m.%d') }})</li>
             <li>30분 단위로 시간 블록을 클릭해 시작·종료 시간을 선택하세요.</li>
             <li><strong>소속 단체명은 정확하게 기입해주세요.</strong> 단체명을 제대로 입력하지 않은 경우 관리자가 예약을 취소할 수 있습니다.</li>
-            <li>문의 : <a href="mailto:dsng3419@korea.ac.kr" style="color:var(--ink);font-weight:700;">장선규(010-6598-6414)</a></li>
-            <li>예약 취소 : <a href="{{ url_for('meeting_room_cancel') }}" style="color:var(--ink);font-weight:700;">예약 취소 페이지</a>에서 이메일과 비밀번호로 직접 취소 가능</li>
+            <li>문의 : <a href="mailto:dsng3419@korea.ac.kr" style="color:var(--text-primary);font-weight:700;">장선규(010-6598-6414)</a></li>
+            <li>예약 취소 : <a href="{{ url_for('meeting_room_cancel') }}" style="color:var(--text-primary);font-weight:700;">예약 취소 페이지</a>에서 이메일과 비밀번호로 직접 취소 가능</li>
         </ul>
     </div>
 </div>
@@ -441,18 +441,18 @@
     <div class="modal-content" onclick="event.stopPropagation()">
 
         <!-- 닫기 -->
-        <button onclick="closeBookingModal()" style="position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:#f5f5f7;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;"
-                onmouseover="this.style.background='#e8e8ed';" onmouseout="this.style.background='#f5f5f7';">
-            <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"/></svg>
+        <button onclick="closeBookingModal()" style="position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:var(--surface-2);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;"
+                onmouseover="this.style.background='var(--surface-2)';" onmouseout="this.style.background='var(--surface-2)';">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
 
         <!-- 타이틀 -->
         <div style="margin-bottom:24px;">
-            <div style="display:inline-block;padding:5px 14px;background:rgba(0, 0, 0,0.08);border-radius:100px;margin-bottom:10px;">
-                <span style="color:var(--ink);font-weight:700;font-size:0.78rem;">Meeting Room Booking</span>
+            <div style="display:inline-block;padding:5px 14px;background:rgba(var(--veil), 0.08);border-radius:100px;margin-bottom:10px;">
+                <span style="color:var(--text-primary);font-weight:700;font-size:0.78rem;">Meeting Room Booking</span>
             </div>
-            <h2 style="font-size:1.45rem;font-weight:800;color:#0a0a0a;margin:0 0 3px 0;" id="modalTitle">회의실 대관 신청</h2>
-            <p style="color:#888;font-size:0.88rem;margin:0;" id="modalSubtitle"></p>
+            <h2 style="font-size:1.45rem;font-weight:800;color:var(--text-primary);margin:0 0 3px 0;" id="modalTitle">회의실 대관 신청</h2>
+            <p style="color:var(--text-tertiary);font-size:0.88rem;margin:0;" id="modalSubtitle"></p>
         </div>
 
         <form method="POST" action="{{ url_for('meeting_room_book') }}" id="bookingForm">
@@ -467,17 +467,17 @@
                 <div>
                     <label class="form-label" style="margin-bottom:4px;">
                         시간 선택 <span class="required">*</span>
-                        <span style="font-weight:500;color:#aaa;margin-left:6px;font-size:0.8rem;">(30분 단위 · 최대 3시간)</span>
+                        <span style="font-weight:500;color:var(--text-tertiary);margin-left:6px;font-size:0.8rem;">(30분 단위 · 최대 3시간)</span>
                     </label>
-                    <p style="font-size:0.8rem;color:#888;margin:0 0 8px 0;">
+                    <p style="font-size:0.8rem;color:var(--text-tertiary);margin:0 0 8px 0;">
                         시작 블록을 클릭한 뒤 종료 블록을 클릭해 범위를 선택하세요.
                     </p>
 
                     <!-- 그리드 헤더 -->
                     <div style="display:grid;grid-template-columns:46px 1fr 1fr;margin-bottom:2px;">
                         <div></div>
-                        <div style="text-align:center;font-size:0.72rem;font-weight:700;color:#aaa;padding:0 4px;">:00</div>
-                        <div style="text-align:center;font-size:0.72rem;font-weight:700;color:#aaa;padding:0 4px;">:30</div>
+                        <div style="text-align:center;font-size:0.72rem;font-weight:700;color:var(--text-tertiary);padding:0 4px;">:00</div>
+                        <div style="text-align:center;font-size:0.72rem;font-weight:700;color:var(--text-tertiary);padding:0 4px;">:30</div>
                     </div>
 
                     <!-- JS가 채우는 그리드 -->
@@ -485,15 +485,15 @@
 
                     <!-- 선택 정보 -->
                     <div class="selection-info-bar" id="selectionInfoBar">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2.5" id="selectionIcon" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        <span id="selectionInfoText" style="color:#aaa;font-size:0.875rem;">시작 시간 블록을 클릭해주세요.</span>
-                        <button type="button" id="resetSelectionBtn" onclick="resetSelection()" style="display:none;margin-left:auto;padding:4px 10px;background:#e8e8ed;border:none;border-radius:var(--radius);font-size:0.78rem;font-weight:700;color:#555;cursor:pointer;">초기화</button>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="2.5" id="selectionIcon" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span id="selectionInfoText" style="color:var(--text-tertiary);font-size:0.875rem;">시작 시간 블록을 클릭해주세요.</span>
+                        <button type="button" id="resetSelectionBtn" onclick="resetSelection()" style="display:none;margin-left:auto;padding:4px 10px;background:var(--surface-2);border:none;border-radius:var(--radius);font-size:0.78rem;font-weight:700;color:var(--text-secondary);cursor:pointer;">초기화</button>
                     </div>
                 </div>
 
                 <!-- ── 개인정보 ── -->
-                <div style="border-top:1px solid #f0f0f0;padding-top:14px;">
-                    <label class="form-label" style="font-size:0.8rem;color:#aaa;font-weight:600;margin-bottom:10px;display:block;">신청자 정보</label>
+                <div style="border-top:1px solid var(--border-light);padding-top:14px;">
+                    <label class="form-label" style="font-size:0.8rem;color:var(--text-tertiary);font-weight:600;margin-bottom:10px;display:block;">신청자 정보</label>
                     <div style="display:grid;gap:12px;">
 
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -520,7 +520,7 @@
                             <div>
                                 <label class="form-label">소속 단체 <span class="required">*</span></label>
                                 <input type="text" name="organization" class="form-input" placeholder="예) 총학생회, OO학회 등" required>
-                                <p style="font-size:0.78rem;color:#888;margin:5px 0 0 2px;">단체명을 정확히 기입해주세요.</p>
+                                <p style="font-size:0.78rem;color:var(--text-tertiary);margin:5px 0 0 2px;">단체명을 정확히 기입해주세요.</p>
                             </div>
                         </div>
 
@@ -529,14 +529,14 @@
                             <textarea name="purpose" class="form-input" rows="2" placeholder="회의실 사용 목적을 간략히 작성해주세요." required style="resize:vertical;"></textarea>
                         </div>
 
-                        <div style="border-top:1px solid #f0f0f0;padding-top:12px;">
+                        <div style="border-top:1px solid var(--border-light);padding-top:12px;">
                             <label class="form-label">
                                 취소 비밀번호
                                 <span class="required">*</span>
-                                <span style="font-weight:500;color:#aaa;margin-left:4px;font-size:0.8rem;">(나중에 예약 취소 시 사용)</span>
+                                <span style="font-weight:500;color:var(--text-tertiary);margin-left:4px;font-size:0.8rem;">(나중에 예약 취소 시 사용)</span>
                             </label>
                             <input type="password" name="booking_password" class="form-input" placeholder="비밀번호를 설정해주세요" autocomplete="new-password" required>
-                            <p style="font-size:0.78rem;color:#aaa;margin:6px 0 0 2px;">이 비밀번호로 나중에 예약을 취소할 수 있습니다.</p>
+                            <p style="font-size:0.78rem;color:var(--text-tertiary);margin:6px 0 0 2px;">이 비밀번호로 나중에 예약을 취소할 수 있습니다.</p>
                         </div>
 
                     </div>
@@ -544,9 +544,9 @@
 
                 <!-- 제출 -->
                 <button type="submit"
-                        style="width:100%;padding:15px;background:var(--ink);color:white;border:none;border-radius:var(--radius);font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.2s;margin-top:4px;"
-                        onmouseover="this.style.background='#0a0a0a';this.style.transform='translateY(-1px)';"
-                        onmouseout="this.style.background='var(--ink)';this.style.transform='translateY(0)';">
+                        style="width:100%;padding:15px;background:var(--pill);color:var(--on-pill);border:none;border-radius:var(--radius);font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.2s;margin-top:4px;"
+                        onmouseover="this.style.background='var(--pill)';this.style.transform='translateY(-1px)';"
+                        onmouseout="this.style.background='var(--pill)';this.style.transform='translateY(0)';">
                     대관 신청하기
                 </button>
 
@@ -786,15 +786,15 @@ function updateInfo() {
     const resetBtn = document.getElementById('resetSelectionBtn');
 
     if (selStart === null) {
-        bar.style.background = '#f5f5f7';
+        bar.style.background = 'var(--surface-2)';
         icon.setAttribute('stroke', '#aaa');
-        text.style.color   = '#aaa';
+        text.style.color   = 'var(--text-tertiary)';
         text.textContent   = '시작 시간 블록을 클릭해주세요.';
         resetBtn.style.display = 'none';
     } else if (selEnd === null) {
-        bar.style.background = 'rgba(0, 0, 0,0.06)';
-        icon.setAttribute('stroke', 'var(--ink)');
-        text.style.color   = 'var(--ink)';
+        bar.style.background = 'rgba(var(--veil), 0.06)';
+        icon.setAttribute('stroke', 'currentColor');
+        text.style.color   = 'var(--text-primary)';
         text.style.fontWeight = '700';
         text.textContent   = `시작: ${slotToTime(selStart)} — 종료 블록을 클릭해주세요.`;
         resetBtn.style.display = 'inline-block';
@@ -804,9 +804,9 @@ function updateInfo() {
         const h = Math.floor(totalMin / 60);
         const m = totalMin % 60;
         const dur = h > 0 ? (m > 0 ? `${h}시간 ${m}분` : `${h}시간`) : `${m}분`;
-        bar.style.background = 'var(--ink-tint)';
-        icon.setAttribute('stroke', '#0a0a0a');
-        text.style.color   = '#0a0a0a';
+        bar.style.background = 'var(--surface-2)';
+        icon.setAttribute('stroke', 'currentColor');
+        text.style.color   = 'var(--text-primary)';
         text.style.fontWeight = '700';
         text.textContent   = `${slotToTime(selStart)} ~ ${slotToTime(selEnd + 1)} (${dur})`;
         resetBtn.style.display = 'inline-block';

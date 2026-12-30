@@ -7,7 +7,7 @@
     <div style="max-width: 800px; margin: 0 auto;">
         <!-- 헤더 -->
         <div style="margin-bottom: 40px;">
-            <a href="{{ url_for('admin_minutes') }}" style="display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 0.9rem; text-decoration: none; margin-bottom: 16px; transition: var(--transition-base);" onmouseover="this.style.color='var(--ink)';" onmouseout="this.style.color='var(--text-secondary)';">
+            <a href="{{ url_for('admin_minutes') }}" style="display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 0.9rem; text-decoration: none; margin-bottom: 16px; transition: var(--transition-base);" onmouseover="this.style.color='var(--text-primary)';" onmouseout="this.style.color='var(--text-secondary)';">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                     <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                 </svg>
@@ -19,11 +19,11 @@
         </div>
 
         <!-- 폼 카드 -->
-        <div style="background: white; border-radius: var(--radius-xl); padding: clamp(32px, 5vw, 48px); box-shadow: var(--shadow-md); border: 1px solid var(--border-light);">
+        <div style="background: var(--surface); border-radius: var(--radius-xl); padding: clamp(32px, 5vw, 48px); box-shadow: var(--shadow-md); border: 1px solid var(--border-light);">
             <form method="POST" enctype="multipart/form-data">
                 <div style="margin-bottom: 28px;">
                     <label style="display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-primary); margin-bottom: 10px;" for="title">
-                        제목 <span style="color: var(--ink);">*</span>
+                        제목 <span style="color: var(--text-primary);">*</span>
                     </label>
                     <input
                         type="text"
@@ -32,7 +32,7 @@
                         value="{{ minute.title if minute else '' }}"
                         required
                         style="width: 100%; padding: 14px 16px; font-size: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: var(--bg-secondary);"
-                        onfocus="this.style.borderColor='var(--ink)'; this.style.background='white';"
+                        onfocus="this.style.borderColor='var(--line-strong)'; this.style.background='var(--surface)';"
                         onblur="this.style.borderColor='var(--border-color)'; this.style.background='var(--bg-secondary)';"
                         placeholder="회의록 제목을 입력하세요"
                     >
@@ -47,7 +47,7 @@
                             id="meeting_type"
                             name="meeting_type"
                             style="width: 100%; padding: 14px 16px; font-size: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: var(--bg-secondary); appearance: none; cursor: pointer;"
-                            onfocus="this.style.borderColor='var(--ink)'; this.style.background='white';"
+                            onfocus="this.style.borderColor='var(--line-strong)'; this.style.background='var(--surface)';"
                             onblur="this.style.borderColor='var(--border-color)'; this.style.background='var(--bg-secondary)';"
                         >
                             <option value="">회의 유형 선택</option>
@@ -60,7 +60,7 @@
 
                     <div>
                         <label style="display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-primary); margin-bottom: 10px;" for="meeting_date">
-                            회의 날짜 <span style="color: var(--ink);">*</span>
+                            회의 날짜 <span style="color: var(--text-primary);">*</span>
                         </label>
                         <input
                             type="date"
@@ -69,7 +69,7 @@
                             value="{{ minute.meeting_date.strftime('%Y-%m-%d') if minute else '' }}"
                             required
                             style="width: 100%; padding: 14px 16px; font-size: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: var(--bg-secondary);"
-                            onfocus="this.style.borderColor='var(--ink)'; this.style.background='white';"
+                            onfocus="this.style.borderColor='var(--line-strong)'; this.style.background='var(--surface)';"
                             onblur="this.style.borderColor='var(--border-color)'; this.style.background='var(--bg-secondary)';"
                         >
                     </div>
@@ -85,7 +85,7 @@
                         name="attendees"
                         value="{{ minute.attendees if minute else '' }}"
                         style="width: 100%; padding: 14px 16px; font-size: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: var(--bg-secondary);"
-                        onfocus="this.style.borderColor='var(--ink)'; this.style.background='white';"
+                        onfocus="this.style.borderColor='var(--line-strong)'; this.style.background='var(--surface)';"
                         onblur="this.style.borderColor='var(--border-color)'; this.style.background='var(--bg-secondary)';"
                         placeholder="이름을 쉼표로 구분하여 입력하세요"
                     >
@@ -100,7 +100,7 @@
                         name="agenda"
                         rows="4"
                         style="width: 100%; padding: 14px 16px; font-size: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: var(--bg-secondary); resize: vertical; font-family: 'Pretendard', -apple-system, sans-serif;"
-                        onfocus="this.style.borderColor='var(--ink)'; this.style.background='white';"
+                        onfocus="this.style.borderColor='var(--line-strong)'; this.style.background='var(--surface)';"
                         onblur="this.style.borderColor='var(--border-color)'; this.style.background='var(--bg-secondary)';"
                         placeholder="회의 안건을 입력하세요"
                     >{{ minute.agenda if minute else '' }}</textarea>
@@ -108,7 +108,7 @@
 
                 <div style="margin-bottom: 28px;">
                     <label style="display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-primary); margin-bottom: 10px;" for="content">
-                        회의 내용 <span style="color: var(--ink);">*</span>
+                        회의 내용 <span style="color: var(--text-primary);">*</span>
                     </label>
                     <textarea
                         id="content"
@@ -116,7 +116,7 @@
                         rows="10"
                         required
                         style="width: 100%; padding: 14px 16px; font-size: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: var(--bg-secondary); resize: vertical; font-family: 'Pretendard', -apple-system, sans-serif;"
-                        onfocus="this.style.borderColor='var(--ink)'; this.style.background='white';"
+                        onfocus="this.style.borderColor='var(--line-strong)'; this.style.background='var(--surface)';"
                         onblur="this.style.borderColor='var(--border-color)'; this.style.background='var(--bg-secondary)';"
                         placeholder="회의 내용을 상세히 입력하세요"
                     >{{ minute.content if minute else '' }}</textarea>
@@ -131,7 +131,7 @@
                         name="decisions"
                         rows="4"
                         style="width: 100%; padding: 14px 16px; font-size: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: var(--bg-secondary); resize: vertical; font-family: 'Pretendard', -apple-system, sans-serif;"
-                        onfocus="this.style.borderColor='var(--ink)'; this.style.background='white';"
+                        onfocus="this.style.borderColor='var(--line-strong)'; this.style.background='var(--surface)';"
                         onblur="this.style.borderColor='var(--border-color)'; this.style.background='var(--bg-secondary)';"
                         placeholder="회의 결정사항을 입력하세요"
                     >{{ minute.decisions if minute else '' }}</textarea>
@@ -144,11 +144,11 @@
                     <input
                         type="file"
                         name="file"
-                        style="width: 100%; padding: 12px; border: 2px solid var(--border-color); border-radius: var(--radius-md); background: white; cursor: pointer; font-family: 'Pretendard', -apple-system, sans-serif;"
+                        style="width: 100%; padding: 12px; border: 2px solid var(--border-color); border-radius: var(--radius-md); background: var(--surface); cursor: pointer; font-family: 'Pretendard', -apple-system, sans-serif;"
                     >
                     {% if minute and minute.file_url %}
-                    <div style="margin-top: 14px; padding: 12px; background: white; border-radius: var(--radius-md); font-size: 0.9rem;">
-                        현재 파일: <a href="{{ minute.file_url }}" target="_blank" style="color: var(--ink); font-weight: 600; text-decoration: none;" onmouseover="this.style.textDecoration='underline';" onmouseout="this.style.textDecoration='none';">다운로드</a>
+                    <div style="margin-top: 14px; padding: 12px; background: var(--surface); border-radius: var(--radius-md); font-size: 0.9rem;">
+                        현재 파일: <a href="{{ minute.file_url }}" target="_blank" style="color: var(--text-primary); font-weight: 600; text-decoration: none;" onmouseover="this.style.textDecoration='underline';" onmouseout="this.style.textDecoration='none';">다운로드</a>
                     </div>
                     {% endif %}
 
@@ -160,8 +160,8 @@
                             type="url"
                             name="file_url_text"
                             value="{{ minute.file_url if minute and minute.file_url and minute.file_url.startswith('http') and not minute.file_url.startswith('/') else '' }}"
-                            style="width: 100%; padding: 12px 14px; font-size: 0.95rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: white;"
-                            onfocus="this.style.borderColor='var(--ink)';"
+                            style="width: 100%; padding: 12px 14px; font-size: 0.95rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: var(--surface);"
+                            onfocus="this.style.borderColor='var(--line-strong)';"
                             onblur="this.style.borderColor='var(--border-color)';"
                             placeholder="https://..."
                         >
@@ -171,7 +171,7 @@
                 <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                     <button
                         type="submit"
-                        style="flex: 1; min-width: 140px; padding: 16px 32px; background: var(--ink); color: white; border: none; border-radius: var(--radius-md); font-size: 1rem; font-weight: 600; cursor: pointer; transition: var(--transition-base); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);"
+                        style="flex: 1; min-width: 140px; padding: 16px 32px; background: var(--pill); color: var(--on-pill); border: none; border-radius: var(--radius-md); font-size: 1rem; font-weight: 600; cursor: pointer; transition: var(--transition-base); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);"
                         onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(0, 0, 0, 0.3)';"
                         onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(0, 0, 0, 0.2)';"
                     >

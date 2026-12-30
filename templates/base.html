@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="고려대학교 세종캠퍼스 제39대 총학생회 FLOW">
-    <meta name="theme-color" content="#0a0a0a">
+    <meta name="theme-color" content="#232323">
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='defaults/icons/flow.svg') }}">
     <title>{% block title %}고려대학교 세종캠퍼스 제39대 총학생회 FLOW{% endblock %}</title>
     <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -13,11 +13,11 @@
     <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"></noscript>
 
 </head>
-<body>
+<body{% if request.path.startswith('/admin') %} class="theme-light"{% endif %}>
     <header class="header">
         <nav class="nav">
             <a href="{{ url_for('index') }}" class="logo" aria-label="제39대 총학생회 FLOW 홈">
-                <span class="logo-mark" lang="en">FLOW</span>
+                <span class="logo-mark">{% include "_logo.svg" %}</span>
                 <span class="logo-text">고려대학교 세종캠퍼스<br>제39대 총학생회</span>
             </a>
             <button class="menu-toggle" aria-label="메뉴 열기">
@@ -57,7 +57,7 @@
 
     <footer class="footer">
         <div class="container">
-            <div class="footer-mark" lang="en" aria-hidden="true">FLOW</div>
+            <div class="footer-mark">{% include "_logo.svg" %}</div>
             <div class="footer-grid">
                 <div>
                     <h4>고려대학교 세종캠퍼스 제39대 총학생회</h4>
@@ -85,7 +85,7 @@
     <script src="{{ url_for('static', filename='js/chat_widget.js') }}?v={{ static_ver }}"></script>
 
     <!-- ===================== 우측 고정 위젯 ===================== -->
-    <div class="side-widget" id="sideWidget">
+    <div class="side-widget theme-light" id="sideWidget">
         <!-- 모바일 접기 탭 -->
         <button class="widget-collapse-tab" id="widgetCollapseBtn" aria-label="위젯 접기/펼치기">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -208,8 +208,8 @@
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                     </svg>
                 </div>
-                <h3 style="margin: 0 0 8px 0; font-size: 1.05rem; font-weight: 700; color: #0a0a0a;">무엇이든 물어보세요!</h3>
-                <p style="margin: 0; color: #666; font-size: 0.88rem; line-height: 1.5;">총학생회 관련 문의사항을 남겨주시면<br>이메일로 빠르게 답변 드리겠습니다.</p>
+                <h3 style="margin: 0 0 8px 0; font-size: 1.05rem; font-weight: 700; color: var(--text-primary);">무엇이든 물어보세요!</h3>
+                <p style="margin: 0; color: var(--text-secondary); font-size: 0.88rem; line-height: 1.5;">총학생회 관련 문의사항을 남겨주시면<br>이메일로 빠르게 답변 드리겠습니다.</p>
             </div>
             <button class="chat-start-btn" id="chatStartBtn">문의 작성하기</button>
         </div>
@@ -218,15 +218,15 @@
         <div class="chat-panel-body" id="chatBodyForm" style="display:none;">
             <form id="chatInquiryForm" novalidate>
                 <div class="chat-form-group">
-                    <label class="chat-form-label" for="chatName">이름 <span style="color: var(--ink);">*</span></label>
+                    <label class="chat-form-label" for="chatName">이름 <span style="color: var(--text-primary);">*</span></label>
                     <input type="text" id="chatName" name="name" class="chat-form-input" placeholder="홍길동" required autocomplete="name">
                 </div>
                 <div class="chat-form-group">
-                    <label class="chat-form-label" for="chatEmail">이메일 <span style="color: var(--ink);">*</span></label>
+                    <label class="chat-form-label" for="chatEmail">이메일 <span style="color: var(--text-primary);">*</span></label>
                     <input type="email" id="chatEmail" name="email" class="chat-form-input" placeholder="example@korea.ac.kr" required autocomplete="email">
                 </div>
                 <div class="chat-form-group">
-                    <label class="chat-form-label" for="chatMessage">문의 내용 <span style="color: var(--ink);">*</span></label>
+                    <label class="chat-form-label" for="chatMessage">문의 내용 <span style="color: var(--text-primary);">*</span></label>
                     <textarea id="chatMessage" name="message" class="chat-form-textarea" placeholder="궁금한 사항이나 의견을 자유롭게 작성해주세요." rows="5" required></textarea>
                 </div>
                 <div id="chatFormError" class="chat-form-error" style="display:none;"></div>
@@ -235,7 +235,7 @@
                     <span id="chatSubmitSpinner" style="display:none;">
                         <svg class="chat-spinner" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
-                            <path d="M12 2a10 10 0 0 1 10 10" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M12 2a10 10 0 0 1 10 10" stroke="var(--on-pill)" stroke-width="3" stroke-linecap="round"/>
                         </svg>
                         전송 중...
                     </span>
@@ -248,14 +248,14 @@
         <div class="chat-panel-body" id="chatBodySuccess" style="display:none;">
             <div class="chat-welcome" style="padding-top: 32px;">
                 <div class="chat-welcome-icon">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--on-pill)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="20 6 9 17 4 12"/>
                     </svg>
                 </div>
-                <h3 style="margin: 0 0 8px 0; font-size: 1.05rem; font-weight: 700; color: #0a0a0a;">문의가 접수되었습니다!</h3>
-                <p style="margin: 0; color: #666; font-size: 0.88rem; line-height: 1.5;">입력하신 이메일로 빠른 시일 내에<br>답변 드리겠습니다. 감사합니다!</p>
+                <h3 style="margin: 0 0 8px 0; font-size: 1.05rem; font-weight: 700; color: var(--text-primary);">문의가 접수되었습니다!</h3>
+                <p style="margin: 0; color: var(--text-secondary); font-size: 0.88rem; line-height: 1.5;">입력하신 이메일로 빠른 시일 내에<br>답변 드리겠습니다. 감사합니다!</p>
             </div>
-            <button class="chat-start-btn" id="chatAnotherBtn" style="background: white; color: var(--ink); border: 2px solid var(--ink);">또 다른 문의 작성</button>
+            <button class="chat-start-btn" id="chatAnotherBtn" style="background: var(--surface); color: var(--text-primary); border: 2px solid var(--line-strong);">또 다른 문의 작성</button>
         </div>
     </div>
 </body>

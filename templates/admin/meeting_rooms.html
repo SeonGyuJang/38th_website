@@ -16,7 +16,7 @@
         animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
         transition: background 0.15s ease;
     }
-    .booking-row:hover { background: #fafafa !important; }
+    .booking-row:hover { background: var(--surface-2) !important; }
 
     .status-badge {
         display: inline-block;
@@ -38,8 +38,8 @@
         cursor: pointer;
         transition: all 0.2s;
     }
-    .btn-delete { background: #f3f4f6; color: #6b7280; }
-    .btn-delete:hover { background: #e5e7eb; transform: translateY(-1px); }
+    .btn-delete { background: var(--surface-2); color: #6b7280; }
+    .btn-delete:hover { background: var(--surface-2); transform: translateY(-1px); }
 
     /* View Tabs */
     .view-tabs { display: flex; gap: 6px; margin-bottom: 20px; }
@@ -48,15 +48,15 @@
         border-radius: var(--radius);
         font-size: 0.87rem;
         font-weight: 700;
-        border: 1.5px solid #e5e5e5;
-        background: white;
-        color: #888;
+        border: 1.5px solid var(--border-light);
+        background: var(--surface);
+        color: var(--text-tertiary);
         cursor: pointer;
         transition: all 0.2s;
         display: flex; align-items: center; gap: 6px;
     }
-    .view-tab:hover { border-color: var(--ink); color: var(--ink); }
-    .view-tab.active { background: var(--ink); border-color: var(--ink); color: white; }
+    .view-tab:hover { border-color: var(--line-strong); color: var(--text-primary); }
+    .view-tab.active { background: var(--pill); border-color: var(--line-strong); color: var(--on-pill); }
 
     /* Filter bar */
     .filter-bar {
@@ -71,16 +71,16 @@
         border-radius: var(--radius);
         font-size: 0.82rem;
         font-weight: 700;
-        border: 1.5px solid #e5e5e5;
-        background: white;
-        color: #888;
+        border: 1.5px solid var(--border-light);
+        background: var(--surface);
+        color: var(--text-tertiary);
         cursor: pointer;
         text-decoration: none;
         transition: all 0.15s;
         white-space: nowrap;
     }
-    .filter-chip:hover { border-color: #999; color: #333; }
-    .filter-chip.active-all    { background: #0a0a0a; border-color: #0a0a0a; color: white; }
+    .filter-chip:hover { border-color: var(--border-light); color: var(--text-primary); }
+    .filter-chip.active-all    { background: var(--pill); border-color: var(--line-strong); color: var(--on-pill); }
     .filter-chip.active-pending  { background: #fef3c7; border-color: #92400e; color: #92400e; }
     .filter-chip.active-approved { background: #d1fae5; border-color: #065f46; color: #065f46; }
     .filter-chip.active-rejected { background: #fee2e2; border-color: #991b1b; color: #991b1b; }
@@ -95,31 +95,31 @@
     }
     .modal-overlay.active { display: flex; }
     .modal-box {
-        background: white; border-radius: var(--radius); padding: 32px;
+        background: var(--surface); border-radius: var(--radius); padding: 32px;
         max-width: 480px; width: 100%;
         box-shadow: 0 20px 60px rgba(0,0,0,0.2);
     }
     .form-input {
         width: 100%; padding: 10px 14px;
-        border: 1.5px solid #e5e5e5; border-radius: var(--radius);
+        border: 1.5px solid var(--border-light); border-radius: var(--radius);
         font-size: 0.9rem; outline: none;
         box-sizing: border-box; font-family: inherit;
         transition: border-color 0.2s;
     }
-    .form-input:focus { border-color: var(--ink); }
+    .form-input:focus { border-color: var(--line-strong); }
 
     /* Timeline styles */
     .timeline-section {
-        background: white;
+        background: var(--surface);
         border-radius: var(--radius);
-        border: 1px solid #e8e8ed;
+        border: 1px solid var(--border-light);
         margin-bottom: 16px;
         overflow: hidden;
     }
     .timeline-date-header {
         padding: 14px 20px;
-        background: #f8f8fa;
-        border-bottom: 1px solid #e8e8ed;
+        background: var(--surface-2);
+        border-bottom: 1px solid var(--border-light);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -128,17 +128,17 @@
     .timeline-date-label {
         font-size: 0.95rem;
         font-weight: 800;
-        color: #0a0a0a;
+        color: var(--text-primary);
     }
     .timeline-date-sub {
         font-size: 0.78rem;
-        color: #888;
+        color: var(--text-tertiary);
         font-weight: 600;
     }
     .timeline-room-row {
         display: grid;
         grid-template-columns: 110px 1fr;
-        border-bottom: 1px solid #f0f0f0;
+        border-bottom: 1px solid var(--border-light);
         min-height: 52px;
         align-items: stretch;
     }
@@ -147,11 +147,11 @@
         padding: 10px 14px;
         font-size: 0.78rem;
         font-weight: 700;
-        color: #555;
+        color: var(--text-secondary);
         display: flex;
         align-items: center;
-        border-right: 1px solid #f0f0f0;
-        background: #fafafa;
+        border-right: 1px solid var(--border-light);
+        background: var(--surface-2);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -171,14 +171,14 @@
         position: absolute;
         top: 0;
         bottom: 0;
-        border-left: 1px solid #f0f0f0;
+        border-left: 1px solid var(--border-light);
         display: flex;
         flex-direction: column;
         pointer-events: none;
     }
     .timeline-ruler-label {
         font-size: 0.6rem;
-        color: #ccc;
+        color: var(--text-tertiary);
         padding: 2px 3px;
         white-space: nowrap;
         font-weight: 600;
@@ -228,7 +228,7 @@
         align-items: center;
         padding: 0 16px;
         font-size: 0.75rem;
-        color: #ccc;
+        color: var(--text-tertiary);
         font-style: italic;
     }
 
@@ -246,17 +246,17 @@
         border-radius: var(--radius);
         font-size: 0.85rem;
         font-weight: 700;
-        border: 1.5px solid #e5e5e5;
-        background: white;
+        border: 1.5px solid var(--border-light);
+        background: var(--surface);
         cursor: pointer;
         transition: all 0.2s;
-        color: #555;
+        color: var(--text-secondary);
     }
-    .week-nav-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .week-nav-btn:hover { border-color: var(--line-strong); color: var(--text-primary); }
     .week-label {
         font-size: 0.95rem;
         font-weight: 800;
-        color: #0a0a0a;
+        color: var(--text-primary);
         text-align: center;
         flex: 1;
     }
@@ -265,34 +265,34 @@
     .grid-table { width: 100%; border-collapse: collapse; }
     .grid-table th {
         padding: 12px 16px;
-        background: #f8f8fa;
+        background: var(--surface-2);
         font-size: 0.78rem;
         font-weight: 700;
-        color: #888;
+        color: var(--text-tertiary);
         text-transform: uppercase;
         letter-spacing: 0.04em;
         text-align: center;
-        border: 1px solid #e8e8ed;
+        border: 1px solid var(--border-light);
         white-space: nowrap;
     }
     .grid-table td {
         padding: 10px 12px;
-        border: 1px solid #e8e8ed;
+        border: 1px solid var(--border-light);
         vertical-align: top;
         min-width: 80px;
     }
     .grid-date-cell {
-        background: #f8f8fa;
+        background: var(--surface-2);
         font-size: 0.82rem;
         font-weight: 800;
-        color: #0a0a0a;
+        color: var(--text-primary);
         white-space: nowrap;
         text-align: center;
         min-width: 100px;
     }
     .grid-date-cell.today {
         background: #fff0f0;
-        color: var(--ink);
+        color: var(--text-primary);
     }
     .grid-booking-pill {
         display: block;
@@ -312,12 +312,12 @@
     .grid-booking-pill.status-pending  { background: #fef3c7; color: #92400e; }
     .grid-booking-pill.status-approved { background: #d1fae5; color: #065f46; }
     .grid-booking-pill.status-rejected { background: #fee2e2; color: #991b1b; opacity: 0.6; }
-    .grid-empty { color: #e0e0e0; font-size: 0.75rem; text-align: center; }
+    .grid-empty { color: var(--on-pill); font-size: 0.75rem; text-align: center; }
 
     .tooltip-card {
         position: fixed;
-        background: #0a0a0a;
-        color: white;
+        background: var(--pill);
+        color: var(--on-pill);
         padding: 8px 12px;
         border-radius: var(--radius);
         font-size: 0.75rem;
@@ -338,30 +338,30 @@
     }
 </style>
 
-<div style="background: #FAFAFA; min-height: 100vh; padding-top: 80px;">
+<div style="background: var(--surface-2); min-height: 100vh; padding-top: 80px;">
     <div class="container" style="padding-top: 40px; padding-bottom: 80px;">
 
         <!-- 헤더 -->
         <div style="margin-bottom: 32px;">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
-                <div style="width: 6px; height: 6px; background: var(--ink); border-radius: 50%;"></div>
-                <span style="color: var(--ink); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.8rem;">Admin</span>
+                <div style="width: 6px; height: 6px; background: var(--pill); border-radius: 50%;"></div>
+                <span style="color: var(--text-primary); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.8rem;">Admin</span>
             </div>
             <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
                 <div>
-                    <h1 style="font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 800; margin: 0 0 6px 0; color: #0a0a0a; letter-spacing: -0.02em;">회의실 대관 관리</h1>
-                    <p style="color: #888; font-size: 0.9rem; margin: 0;">날짜별·방별 타임라인으로 예약 현황을 한눈에 확인하세요.</p>
+                    <h1 style="font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 800; margin: 0 0 6px 0; color: var(--text-primary); letter-spacing: -0.02em;">회의실 대관 관리</h1>
+                    <p style="color: var(--text-tertiary); font-size: 0.9rem; margin: 0;">날짜별·방별 타임라인으로 예약 현황을 한눈에 확인하세요.</p>
                 </div>
                 <div style="display: flex; gap: 10px; align-items: center;">
                     <button onclick="openAdminBookModal()"
-                            style="padding: 9px 18px; background: var(--ink); border: none; border-radius: var(--radius); color: white; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: all 0.2s;"
-                            onmouseover="this.style.background='#0a0a0a';"
-                            onmouseout="this.style.background='var(--ink)';">
+                            style="padding: 9px 18px; background: var(--pill); border: none; border-radius: var(--radius); color: var(--on-pill); font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: all 0.2s;"
+                            onmouseover="this.style.background='var(--pill)';"
+                            onmouseout="this.style.background='var(--pill)';">
                         + 관리자 예약 등록
                     </button>
-                    <a href="{{ url_for('admin_dashboard') }}" style="padding: 9px 18px; background: white; border: 1px solid #e5e5e5; border-radius: var(--radius); color: #555; text-decoration: none; font-weight: 600; font-size: 0.88rem; transition: all 0.2s;"
-                       onmouseover="this.style.borderColor='var(--ink)'; this.style.color='var(--ink)';"
-                       onmouseout="this.style.borderColor='#e5e5e5'; this.style.color='#555';">
+                    <a href="{{ url_for('admin_dashboard') }}" style="padding: 9px 18px; background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius); color: var(--text-secondary); text-decoration: none; font-weight: 600; font-size: 0.88rem; transition: all 0.2s;"
+                       onmouseover="this.style.borderColor='var(--line-strong)'; this.style.color='var(--text-primary)';"
+                       onmouseout="this.style.borderColor='var(--border-light)'; this.style.color='var(--text-secondary)';">
                         ← 대시보드
                     </a>
                 </div>
@@ -375,9 +375,9 @@
         {% set rejected_count = bookings | selectattr('status', 'eq', 'rejected') | list | length %}
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 28px;">
-            <div style="background: white; border-radius: var(--radius); padding: 18px 20px; border: 1px solid #e5e5e5;">
-                <div style="font-size: 0.75rem; color: #999; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em;">전체</div>
-                <div style="font-size: 2rem; font-weight: 800; color: #0a0a0a; line-height: 1;">{{ total }}</div>
+            <div style="background: var(--surface); border-radius: var(--radius); padding: 18px 20px; border: 1px solid var(--border-light);">
+                <div style="font-size: 0.75rem; color: var(--text-tertiary); font-weight: 700; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em;">전체</div>
+                <div style="font-size: 2rem; font-weight: 800; color: var(--text-primary); line-height: 1;">{{ total }}</div>
             </div>
             <div style="background: #fffbeb; border-radius: var(--radius); padding: 18px 20px; border: 1.5px solid #fcd34d;">
                 <div style="font-size: 0.75rem; color: #92400e; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em;">검토 중</div>
@@ -390,7 +390,7 @@
                 <div style="font-size: 0.75rem; color: #065f46; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em;">승인됨</div>
                 <div style="font-size: 2rem; font-weight: 800; color: #065f46; line-height: 1;">{{ approved_count }}</div>
             </div>
-            <div style="background: #fff5f5; border-radius: var(--radius); padding: 18px 20px; border: 1px solid #fca5a5;">
+            <div style="background: var(--surface-2); border-radius: var(--radius); padding: 18px 20px; border: 1px solid #fca5a5;">
                 <div style="font-size: 0.75rem; color: #991b1b; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em;">거절됨</div>
                 <div style="font-size: 2rem; font-weight: 800; color: #991b1b; line-height: 1;">{{ rejected_count }}</div>
             </div>
@@ -423,18 +423,18 @@
 
             <!-- 상태 필터 -->
             <div class="filter-bar" style="margin-bottom: 16px;">
-                <span style="font-size: 0.8rem; font-weight: 700; color: #888;">필터:</span>
+                <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-tertiary);">필터:</span>
                 <button class="filter-chip active-all" id="tlFilter-all"     onclick="setTimelineFilter('all')">전체</button>
                 <button class="filter-chip" id="tlFilter-pending"   onclick="setTimelineFilter('pending')">검토 중</button>
                 <button class="filter-chip" id="tlFilter-approved"  onclick="setTimelineFilter('approved')">승인됨</button>
                 <button class="filter-chip" id="tlFilter-rejected"  onclick="setTimelineFilter('rejected')">거절됨</button>
-                <label style="margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; color: #888; cursor: pointer;">
+                <label style="margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; color: var(--text-tertiary); cursor: pointer;">
                     <input type="checkbox" id="hideEmptyDates" onchange="renderTimeline()" style="cursor: pointer;"> 빈 날짜 숨기기
                 </label>
             </div>
 
             <!-- 시간 범위 안내 -->
-            <div style="font-size: 0.73rem; color: #aaa; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <div style="font-size: 0.73rem; color: var(--text-tertiary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <span>표시 범위: <strong>08:00 ~ 22:00</strong></span>
                 <span>|</span>
                 <span style="display: flex; align-items: center; gap: 4px;"><span style="display:inline-block;width:10px;height:10px;background:#fef3c7;border:1.5px solid #fcd34d;border-radius:2px;"></span> 검토 중 (깜빡임)</span>
@@ -454,14 +454,14 @@
             </div>
 
             <div class="filter-bar" style="margin-bottom: 16px;">
-                <span style="font-size: 0.8rem; font-weight: 700; color: #888;">필터:</span>
+                <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-tertiary);">필터:</span>
                 <button class="filter-chip active-all" id="gridFilter-all"     onclick="setGridFilter('all')">전체</button>
                 <button class="filter-chip" id="gridFilter-pending"   onclick="setGridFilter('pending')">검토 중</button>
                 <button class="filter-chip" id="gridFilter-approved"  onclick="setGridFilter('approved')">승인됨</button>
                 <button class="filter-chip" id="gridFilter-rejected"  onclick="setGridFilter('rejected')">거절됨</button>
             </div>
 
-            <div style="background: white; border-radius: var(--radius); border: 1px solid #e8e8ed; overflow: hidden;">
+            <div style="background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border-light); overflow: hidden;">
                 <div class="table-scroll">
                     <div id="gridContent"></div>
                 </div>
@@ -472,7 +472,7 @@
         <div id="listView" style="display: none;">
             <!-- 필터 -->
             <div class="filter-bar">
-                <span style="font-size: 0.8rem; font-weight: 700; color: #888;">상태:</span>
+                <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-tertiary);">상태:</span>
                 <a href="{{ url_for('admin_meeting_rooms') }}" class="filter-chip {{ 'active-all' if not status_filter else '' }}">전체 ({{ total }})</a>
                 <a href="{{ url_for('admin_meeting_rooms', status='pending') }}" class="filter-chip {{ 'active-pending' if status_filter == 'pending' else '' }}">검토 중 ({{ pending_count }})</a>
                 <a href="{{ url_for('admin_meeting_rooms', status='approved') }}" class="filter-chip {{ 'active-approved' if status_filter == 'approved' else '' }}">승인됨 ({{ approved_count }})</a>
@@ -481,7 +481,7 @@
 
             <!-- 방 필터 -->
             <div class="filter-bar" style="margin-bottom: 16px;">
-                <span style="font-size: 0.8rem; font-weight: 700; color: #888;">방:</span>
+                <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-tertiary);">방:</span>
                 <button class="filter-chip active-all" id="roomFilter-0" onclick="setRoomFilter(0)">전체</button>
                 <button class="filter-chip" id="roomFilter-1" onclick="setRoomFilter(1)">Room 316</button>
                 <button class="filter-chip" id="roomFilter-2" onclick="setRoomFilter(2)">Room 219</button>
@@ -489,54 +489,54 @@
                 <button class="filter-chip" id="roomFilter-4" onclick="setRoomFilter(4)">Room 221</button>
             </div>
 
-            <div style="background: white; border-radius: var(--radius); border: 1px solid #e8e8ed; overflow: hidden;">
+            <div style="background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border-light); overflow: hidden;">
                 {% if bookings %}
                 <div class="table-scroll">
                     <table style="width: 100%; border-collapse: collapse;">
                         <thead>
-                            <tr style="background: #fafafa; border-bottom: 1px solid #e8e8ed;">
-                                <th style="padding: 13px 20px; text-align: left; font-size: 0.75rem; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;">회의실</th>
-                                <th style="padding: 13px 16px; text-align: left; font-size: 0.75rem; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;">날짜 / 시간</th>
-                                <th style="padding: 13px 16px; text-align: left; font-size: 0.75rem; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;">신청자</th>
-                                <th class="desktop-only" style="padding: 13px 16px; text-align: left; font-size: 0.75rem; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;">목적</th>
-                                <th style="padding: 13px 16px; text-align: left; font-size: 0.75rem; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;">상태</th>
-                                <th style="padding: 13px 16px; text-align: right; font-size: 0.75rem; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;">액션</th>
+                            <tr style="background: var(--surface-2); border-bottom: 1px solid var(--border-light);">
+                                <th style="padding: 13px 20px; text-align: left; font-size: 0.75rem; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;">회의실</th>
+                                <th style="padding: 13px 16px; text-align: left; font-size: 0.75rem; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;">날짜 / 시간</th>
+                                <th style="padding: 13px 16px; text-align: left; font-size: 0.75rem; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;">신청자</th>
+                                <th class="desktop-only" style="padding: 13px 16px; text-align: left; font-size: 0.75rem; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;">목적</th>
+                                <th style="padding: 13px 16px; text-align: left; font-size: 0.75rem; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;">상태</th>
+                                <th style="padding: 13px 16px; text-align: right; font-size: 0.75rem; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;">액션</th>
                             </tr>
                         </thead>
                         <tbody id="listTableBody">
                             {% set ADMIN_ROOM_NAMES = {1: 'Room 316', 2: 'Room 219', 3: 'Room 220', 4: 'Room 221'} %}
                             {% for booking in bookings %}
-                            <tr class="booking-row" data-room="{{ booking.room_number }}" style="border-bottom: 1px solid #f0f0f0; animation-delay: {{ loop.index0 * 0.035 }}s;">
+                            <tr class="booking-row" data-room="{{ booking.room_number }}" style="border-bottom: 1px solid var(--border-light); animation-delay: {{ loop.index0 * 0.035 }}s;">
                                 <td style="padding: 14px 20px;">
                                     <div style="display: flex; flex-direction: column; align-items: center; gap: 3px;">
-                                        <div style="width: 36px; height: 36px; background: var(--ink); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 0.9rem;">
+                                        <div style="width: 36px; height: 36px; background: var(--pill); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; color: var(--on-pill); font-weight: 800; font-size: 0.9rem;">
                                             {{ booking.room_number }}
                                         </div>
-                                        <div style="font-size: 0.65rem; font-weight: 700; color: #888; white-space: nowrap;">{{ ADMIN_ROOM_NAMES[booking.room_number] }}</div>
+                                        <div style="font-size: 0.65rem; font-weight: 700; color: var(--text-tertiary); white-space: nowrap;">{{ ADMIN_ROOM_NAMES[booking.room_number] }}</div>
                                     </div>
                                 </td>
                                 <td style="padding: 14px 16px; white-space: nowrap;">
-                                    <div style="font-size: 0.88rem; font-weight: 700; color: #0a0a0a;">{{ booking.booking_date }}</div>
-                                    <div style="font-size: 0.78rem; color: #888; margin-top: 2px;">{{ booking.start_time }} ~ {{ booking.end_time }}</div>
-                                    <div style="font-size: 0.7rem; color: #bbb; margin-top: 1px;">{{ booking.attendees }}명</div>
+                                    <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary);">{{ booking.booking_date }}</div>
+                                    <div style="font-size: 0.78rem; color: var(--text-tertiary); margin-top: 2px;">{{ booking.start_time }} ~ {{ booking.end_time }}</div>
+                                    <div style="font-size: 0.7rem; color: var(--text-tertiary); margin-top: 1px;">{{ booking.attendees }}명</div>
                                 </td>
                                 <td style="padding: 14px 16px;">
                                     {% if booking.organization == '__ADMIN__' %}
                                     <div style="display: inline-block; padding: 2px 10px; background: #e0e7ff; border-radius: var(--radius); font-size: 0.75rem; font-weight: 700; color: #3730a3; margin-bottom: 2px;">관리자 예약</div>
                                     {% else %}
-                                    <div style="font-size: 0.88rem; font-weight: 700; color: #0a0a0a;">{{ booking.applicant_name }}</div>
-                                    <div style="font-size: 0.78rem; color: #888; margin-top: 2px;">{{ booking.applicant_email }}</div>
+                                    <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary);">{{ booking.applicant_name }}</div>
+                                    <div style="font-size: 0.78rem; color: var(--text-tertiary); margin-top: 2px;">{{ booking.applicant_email }}</div>
                                     {% if booking.organization %}
-                                    <div style="font-size: 0.7rem; color: #bbb; margin-top: 1px;">{{ booking.organization }}</div>
+                                    <div style="font-size: 0.7rem; color: var(--text-tertiary); margin-top: 1px;">{{ booking.organization }}</div>
                                     {% endif %}
                                     {% endif %}
                                 </td>
                                 <td class="desktop-only" style="padding: 14px 16px; max-width: 200px;">
-                                    <div style="font-size: 0.82rem; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px;" title="{{ booking.purpose }}">
+                                    <div style="font-size: 0.82rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px;" title="{{ booking.purpose }}">
                                         {{ booking.purpose }}
                                     </div>
                                     {% if booking.admin_note %}
-                                    <div style="font-size: 0.7rem; color: var(--ink); margin-top: 3px;">메모: {{ booking.admin_note }}</div>
+                                    <div style="font-size: 0.7rem; color: var(--text-primary); margin-top: 3px;">메모: {{ booking.admin_note }}</div>
                                     {% endif %}
                                 </td>
                                 <td style="padding: 14px 16px; white-space: nowrap;">
@@ -546,15 +546,15 @@
                                         {% else %}거절됨{% endif %}
                                     </span>
                                     {% if booking.created_at %}
-                                    <div style="font-size: 0.68rem; color: #bbb; margin-top: 3px; white-space: nowrap;">
+                                    <div style="font-size: 0.68rem; color: var(--text-tertiary); margin-top: 3px; white-space: nowrap;">
                                         {{ booking.created_at.strftime('%m/%d %H:%M') if booking.created_at else '' }}
                                     </div>
                                     {% endif %}
                                 </td>
                                 <td style="padding: 14px 16px; text-align: right; white-space: nowrap;">
                                     <div style="display: flex; gap: 5px; justify-content: flex-end;">
-                                        <button onclick="showDetail({{ loop.index0 }})" class="action-btn" style="background: #f0f0f0; color: #555;"
-                                                onmouseover="this.style.background='#e0e0e0';" onmouseout="this.style.background='#f0f0f0';">상세</button>
+                                        <button onclick="showDetail({{ loop.index0 }})" class="action-btn" style="background: var(--surface-2); color: var(--text-secondary);"
+                                                onmouseover="this.style.background='var(--surface-2)';" onmouseout="this.style.background='var(--surface-2)';">상세</button>
                                         <button type="button" class="action-btn btn-delete"
                                                 onclick="openCancelModal({{ booking.id }}, {{ booking.room_number }})">삭제</button>
                                     </div>
@@ -566,10 +566,10 @@
                 </div>
                 {% else %}
                 <div style="text-align: center; padding: 80px 20px;">
-                    <div style="width: 70px; height: 70px; background: #f5f5f7; border-radius: var(--radius); margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;">
-                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <div style="width: 70px; height: 70px; background: var(--surface-2); border-radius: var(--radius); margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;">
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                     </div>
-                    <p style="color: #999; font-size: 0.95rem; font-weight: 600; margin: 0;">대관 신청 내역이 없습니다.</p>
+                    <p style="color: var(--text-tertiary); font-size: 0.95rem; font-weight: 600; margin: 0;">대관 신청 내역이 없습니다.</p>
                 </div>
                 {% endif %}
             </div>
@@ -585,20 +585,20 @@
 <div class="modal-overlay" id="adminBookModal" onclick="closeModal('adminBookModal', event)">
     <div class="modal-box" onclick="event.stopPropagation()" style="max-width: 500px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #0a0a0a;">관리자 예약 등록</h3>
-            <button onclick="closeModal('adminBookModal')" style="width: 32px; height: 32px; border-radius: 50%; background: #f5f5f7; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"/></svg>
+            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--text-primary);">관리자 예약 등록</h3>
+            <button onclick="closeModal('adminBookModal')" style="width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round"/></svg>
             </button>
         </div>
-        <p style="color: #555; font-size: 0.88rem; margin: 0 0 20px 0;">
+        <p style="color: var(--text-secondary); font-size: 0.88rem; margin: 0 0 20px 0;">
             관리자가 직접 회의실을 예약합니다. 이 예약은 <strong>관리자 예약</strong>으로 표시되며 즉시 승인 처리됩니다.
         </p>
         <form method="POST" action="{{ url_for('admin_meeting_room_book') }}">
             <div style="display: grid; gap: 14px;">
 
                 <div>
-                    <label style="display: block; font-size: 0.85rem; font-weight: 700; color: #444; margin-bottom: 6px;">회의실 <span style="color: var(--ink);">*</span></label>
-                    <select name="room_number" class="form-input" required style="background: white;">
+                    <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">회의실 <span style="color: var(--text-primary);">*</span></label>
+                    <select name="room_number" class="form-input" required style="background: var(--surface);">
                         <option value="">회의실 선택</option>
                         <option value="1">316호</option>
                         <option value="2">219호</option>
@@ -608,33 +608,33 @@
                 </div>
 
                 <div>
-                    <label style="display: block; font-size: 0.85rem; font-weight: 700; color: #444; margin-bottom: 6px;">날짜 <span style="color: var(--ink);">*</span></label>
+                    <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">날짜 <span style="color: var(--text-primary);">*</span></label>
                     <input type="date" name="booking_date" id="adminBookDate" class="form-input" required>
                 </div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                     <div>
-                        <label style="display: block; font-size: 0.85rem; font-weight: 700; color: #444; margin-bottom: 6px;">시작 시간 <span style="color: var(--ink);">*</span></label>
+                        <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">시작 시간 <span style="color: var(--text-primary);">*</span></label>
                         <input type="time" name="start_time" class="form-input" step="1800" required>
                     </div>
                     <div>
-                        <label style="display: block; font-size: 0.85rem; font-weight: 700; color: #444; margin-bottom: 6px;">종료 시간 <span style="color: var(--ink);">*</span></label>
+                        <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">종료 시간 <span style="color: var(--text-primary);">*</span></label>
                         <input type="time" name="end_time" class="form-input" step="1800" required>
                     </div>
                 </div>
 
                 <div>
-                    <label style="display: block; font-size: 0.85rem; font-weight: 700; color: #444; margin-bottom: 6px;">예약 사유 <span style="font-weight: 500; color: #aaa;">(선택)</span></label>
+                    <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">예약 사유 <span style="font-weight: 500; color: var(--text-tertiary);">(선택)</span></label>
                     <input type="text" name="purpose" class="form-input" placeholder="예) 총학생회 임원 회의">
                 </div>
 
                 <div style="display: flex; gap: 10px; justify-content: flex-end; padding-top: 4px;">
                     <button type="button" onclick="closeModal('adminBookModal')"
-                            style="padding: 9px 18px; background: #f3f4f6; color: #555; border: none; border-radius: var(--radius); font-size: 0.88rem; font-weight: 700; cursor: pointer;">
+                            style="padding: 9px 18px; background: var(--surface-2); color: var(--text-secondary); border: none; border-radius: var(--radius); font-size: 0.88rem; font-weight: 700; cursor: pointer;">
                         닫기
                     </button>
                     <button type="submit"
-                            style="padding: 9px 18px; background: var(--ink); color: white; border: none; border-radius: var(--radius); font-size: 0.88rem; font-weight: 700; cursor: pointer;">
+                            style="padding: 9px 18px; background: var(--pill); color: var(--on-pill); border: none; border-radius: var(--radius); font-size: 0.88rem; font-weight: 700; cursor: pointer;">
                         예약 등록
                     </button>
                 </div>
@@ -647,28 +647,28 @@
 <div class="modal-overlay" id="cancelModal" onclick="closeModal('cancelModal', event)">
     <div class="modal-box" onclick="event.stopPropagation()">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #0a0a0a;">대관 취소 처리</h3>
-            <button onclick="closeModal('cancelModal')" style="width: 32px; height: 32px; border-radius: 50%; background: #f5f5f7; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"/></svg>
+            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--text-primary);">대관 취소 처리</h3>
+            <button onclick="closeModal('cancelModal')" style="width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round"/></svg>
             </button>
         </div>
-        <p style="color: #555; font-size: 0.88rem; margin: 0 0 16px 0;">
+        <p style="color: var(--text-secondary); font-size: 0.88rem; margin: 0 0 16px 0;">
             <strong id="cancelRoomLabel"></strong> 대관 신청을 취소합니다.<br>
             취소 사유를 입력하면 신청자에게 발송되는 이메일에 함께 전달됩니다.
         </p>
         <div style="margin-bottom: 16px;">
-            <label style="display: block; font-size: 0.85rem; font-weight: 700; color: #444; margin-bottom: 6px;">취소 사유 <span style="color: #888; font-weight: 500;">(선택)</span></label>
+            <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px;">취소 사유 <span style="color: var(--text-tertiary); font-weight: 500;">(선택)</span></label>
             <textarea id="cancelReasonInput" class="form-input" rows="3"
                       placeholder="예) 소속 단체명이 정확하지 않아 예약이 취소되었습니다."
                       style="resize: vertical;"></textarea>
         </div>
         <div style="display: flex; gap: 10px; justify-content: flex-end;">
             <button onclick="closeModal('cancelModal')"
-                    style="padding: 9px 18px; background: #f3f4f6; color: #555; border: none; border-radius: var(--radius); font-size: 0.88rem; font-weight: 700; cursor: pointer;">
+                    style="padding: 9px 18px; background: var(--surface-2); color: var(--text-secondary); border: none; border-radius: var(--radius); font-size: 0.88rem; font-weight: 700; cursor: pointer;">
                 닫기
             </button>
             <button onclick="submitCancelForm()"
-                    style="padding: 9px 18px; background: #991b1b; color: white; border: none; border-radius: var(--radius); font-size: 0.88rem; font-weight: 700; cursor: pointer;">
+                    style="padding: 9px 18px; background: #991b1b; color: var(--on-pill); border: none; border-radius: var(--radius); font-size: 0.88rem; font-weight: 700; cursor: pointer;">
                 예약 취소 확정
             </button>
         </div>
@@ -684,9 +684,9 @@
 <div class="modal-overlay" id="detailModal" onclick="closeModal('detailModal', event)">
     <div class="modal-box" onclick="event.stopPropagation()" style="max-width: 520px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px;">
-            <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #0a0a0a;">대관 신청 상세 정보</h3>
-            <button onclick="closeModal('detailModal')" style="width: 32px; height: 32px; border-radius: 50%; background: #f5f5f7; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"/></svg>
+            <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--text-primary);">대관 신청 상세 정보</h3>
+            <button onclick="closeModal('detailModal')" style="width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round"/></svg>
             </button>
         </div>
         <div id="detailContent"></div>
@@ -823,7 +823,7 @@
             if (hideEmpty && totalForDay === 0) return;
 
             const todayMark = isToday(dateStr)
-                ? '<span style="background:var(--ink);color:white;font-size:0.65rem;font-weight:700;padding:2px 7px;border-radius:var(--radius);margin-left:8px;">오늘</span>'
+                ? '<span style="background:var(--pill);color:var(--on-pill);font-size:0.65rem;font-weight:700;padding:2px 7px;border-radius:var(--radius);margin-left:8px;">오늘</span>'
                 : '';
             const pendingCnt = Object.values(dayBookings).flat().filter(b=>b.status==='pending').length;
             const pendingBadge = pendingCnt > 0
@@ -840,13 +840,13 @@
                 </div>`;
 
             // 시간 눈금 행 (ruler)
-            html += `<div style="display:grid;grid-template-columns:110px 1fr;border-bottom:1px solid #f0f0f0;">
-                <div style="background:#fafafa;border-right:1px solid #f0f0f0;"></div>
-                <div style="position:relative;height:24px;overflow:hidden;background:#fafafa;">`;
+            html += `<div style="display:grid;grid-template-columns:110px 1fr;border-bottom:1px solid var(--border-light);">
+                <div style="background:var(--surface-2);border-right:1px solid var(--border-light);"></div>
+                <div style="position:relative;height:24px;overflow:hidden;background:var(--surface-2);">`;
             for (let h = 8; h <= 22; h += 2) {
                 const pct = ((h * 60 - TL_START) / TL_TOTAL * 100).toFixed(2);
-                html += `<div style="position:absolute;left:${pct}%;top:0;bottom:0;border-left:1px solid #e8e8ed;display:flex;flex-direction:column;">
-                    <span style="font-size:0.58rem;color:#bbb;font-weight:600;padding:4px 3px 0 3px;white-space:nowrap;">${String(h).padStart(2,'0')}:00</span>
+                html += `<div style="position:absolute;left:${pct}%;top:0;bottom:0;border-left:1px solid var(--border-light);display:flex;flex-direction:column;">
+                    <span style="font-size:0.58rem;color:var(--text-tertiary);font-weight:600;padding:4px 3px 0 3px;white-space:nowrap;">${String(h).padStart(2,'0')}:00</span>
                 </div>`;
             }
             html += `</div></div>`;
@@ -857,8 +857,8 @@
                 html += `<div class="timeline-room-row">
                     <div class="timeline-room-label">
                         <div>
-                            <div style="font-size:0.72rem;font-weight:800;color:#0a0a0a;">${ROOM_NAMES[roomNo]}</div>
-                            <div style="font-size:0.62rem;color:#bbb;margin-top:1px;">${roomBookings.length > 0 ? roomBookings.length+'건' : '여유'}</div>
+                            <div style="font-size:0.72rem;font-weight:800;color:var(--text-primary);">${ROOM_NAMES[roomNo]}</div>
+                            <div style="font-size:0.62rem;color:var(--text-tertiary);margin-top:1px;">${roomBookings.length > 0 ? roomBookings.length+'건' : '여유'}</div>
                         </div>
                     </div>
                     <div class="timeline-track">`;
@@ -866,7 +866,7 @@
                 // 2시간 간격 눈금선 (배경용)
                 for (let h = 8; h <= 22; h += 2) {
                     const pct = ((h * 60 - TL_START) / TL_TOTAL * 100).toFixed(2);
-                    html += `<div style="position:absolute;left:${pct}%;top:0;bottom:0;border-left:1px dashed #f0f0f0;pointer-events:none;"></div>`;
+                    html += `<div style="position:absolute;left:${pct}%;top:0;bottom:0;border-left:1px dashed var(--border-light);pointer-events:none;"></div>`;
                 }
 
                 if (roomBookings.length === 0) {
@@ -902,8 +902,8 @@
         });
 
         if (!html) {
-            html = `<div style="background:white;border-radius:var(--radius);border:1px solid #e8e8ed;padding:60px 20px;text-align:center;">
-                <div style="color:#999;font-size:0.95rem;font-weight:600;">이 기간에 예약이 없습니다.</div>
+            html = `<div style="background:var(--surface);border-radius:var(--radius);border:1px solid var(--border-light);padding:60px 20px;text-align:center;">
+                <div style="color:var(--text-tertiary);font-size:0.95rem;font-weight:600;">이 기간에 예약이 없습니다.</div>
             </div>`;
         }
 
@@ -962,13 +962,13 @@
             const todayCls = isToday(dateStr) ? ' today' : '';
             const d = new Date(dateStr + 'T00:00:00');
             const isWeekend = d.getDay() === 0 || d.getDay() === 6;
-            const rowBg = isWeekend ? 'background:#fafffe;' : '';
+            const rowBg = isWeekend ? 'background:var(--surface);' : '';
 
             html += `<tr style="${rowBg}">
                 <td class="grid-date-cell${todayCls}">
                     <div style="font-weight:800;">${d.getMonth()+1}/${d.getDate()}</div>
                     <div style="font-size:0.72rem;color:${isToday(dateStr)?'var(--ink)':'#aaa'};font-weight:700;">${DAY_NAMES[d.getDay()]}</div>
-                    ${isToday(dateStr) ? '<div style="font-size:0.6rem;color:var(--ink);font-weight:700;">TODAY</div>' : ''}
+                    ${isToday(dateStr) ? '<div style="font-size:0.6rem;color:var(--text-primary);font-weight:700;">TODAY</div>' : ''}
                 </td>`;
 
             [1, 2, 3, 4].forEach(roomNo => {
@@ -1043,9 +1043,9 @@
         const statusBg    = { pending:'#fef3c7', approved:'#d1fae5', rejected:'#fee2e2' };
 
         const row = (label, value, raw) => !raw && raw !== 0 ? '' :
-            `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#f5f5f7;border-radius:var(--radius);">
-                <span style="font-weight:700;color:#666;font-size:0.85rem;">${label}</span>
-                <span style="font-weight:700;color:#0a0a0a;font-size:0.88rem;">${value}</span>
+            `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surface-2);border-radius:var(--radius);">
+                <span style="font-weight:700;color:var(--text-secondary);font-size:0.85rem;">${label}</span>
+                <span style="font-weight:700;color:var(--text-primary);font-size:0.88rem;">${value}</span>
             </div>`;
 
         const isAdminBooking = b.org === '__ADMIN__';
@@ -1056,23 +1056,23 @@
                 ${row('날짜', b.date, true)}
                 ${row('시간', `${b.startTime} ~ ${b.endTime}`, true)}
                 ${isAdminBooking ? '' : row('신청자', b.name, b.name)}
-                ${isAdminBooking ? '' : `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#f5f5f7;border-radius:var(--radius);">
-                    <span style="font-weight:700;color:#666;font-size:0.85rem;">이메일</span>
-                    <a href="mailto:${b.email}" style="color:var(--ink);font-weight:700;font-size:0.88rem;text-decoration:none;">${b.email}</a>
+                ${isAdminBooking ? '' : `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surface-2);border-radius:var(--radius);">
+                    <span style="font-weight:700;color:var(--text-secondary);font-size:0.85rem;">이메일</span>
+                    <a href="mailto:${b.email}" style="color:var(--text-primary);font-weight:700;font-size:0.88rem;text-decoration:none;">${b.email}</a>
                 </div>`}
                 ${(!isAdminBooking && b.phone) ? row('연락처', b.phone, true) : ''}
                 ${(!isAdminBooking && b.org) ? row('소속', b.org, true) : ''}
                 ${!isAdminBooking ? row('인원', b.attendees + '명', true) : ''}
-                ${b.purpose && b.purpose !== '관리자 예약' ? `<div style="padding:10px 14px;background:#f5f5f7;border-radius:var(--radius);">
-                    <div style="font-weight:700;color:#666;font-size:0.85rem;margin-bottom:5px;">${isAdminBooking ? '예약 사유' : '사용 목적'}</div>
-                    <div style="color:#0a0a0a;font-size:0.88rem;line-height:1.6;">${b.purpose}</div>
+                ${b.purpose && b.purpose !== '관리자 예약' ? `<div style="padding:10px 14px;background:var(--surface-2);border-radius:var(--radius);">
+                    <div style="font-weight:700;color:var(--text-secondary);font-size:0.85rem;margin-bottom:5px;">${isAdminBooking ? '예약 사유' : '사용 목적'}</div>
+                    <div style="color:var(--text-primary);font-size:0.88rem;line-height:1.6;">${b.purpose}</div>
                 </div>` : ''}
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#f5f5f7;border-radius:var(--radius);">
-                    <span style="font-weight:700;color:#666;font-size:0.85rem;">상태</span>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surface-2);border-radius:var(--radius);">
+                    <span style="font-weight:700;color:var(--text-secondary);font-size:0.85rem;">상태</span>
                     <span style="padding:3px 12px;background:${statusBg[b.status]};color:${statusColor[b.status]};border-radius:var(--radius);font-size:0.78rem;font-weight:700;">${STATUS_LABEL[b.status]||b.status}</span>
                 </div>
                 ${b.adminNote ? `<div style="padding:10px 14px;background:#fff3cd;border-radius:var(--radius);border-left:3px solid #92400e;"><div style="font-weight:700;color:#92400e;font-size:0.8rem;margin-bottom:3px;">관리자 메모</div><div style="color:#92400e;font-size:0.85rem;">${b.adminNote}</div></div>` : ''}
-                ${b.createdAt ? `<div style="font-size:0.7rem;color:#bbb;text-align:right;padding-top:2px;">등록일: ${b.createdAt}</div>` : ''}
+                ${b.createdAt ? `<div style="font-size:0.7rem;color:var(--text-tertiary);text-align:right;padding-top:2px;">등록일: ${b.createdAt}</div>` : ''}
             </div>`;
 
         document.getElementById('detailActions').innerHTML = `

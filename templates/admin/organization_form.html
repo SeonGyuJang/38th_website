@@ -7,7 +7,7 @@
     <div style="max-width: 800px; margin: 0 auto;">
         <!-- 헤더 -->
         <div style="margin-bottom: 40px;">
-            <a href="{{ url_for('admin_organization') }}" style="display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 0.9rem; text-decoration: none; margin-bottom: 16px; transition: var(--transition-base);" onmouseover="this.style.color='var(--ink)';" onmouseout="this.style.color='var(--text-secondary)';">
+            <a href="{{ url_for('admin_organization') }}" style="display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 0.9rem; text-decoration: none; margin-bottom: 16px; transition: var(--transition-base);" onmouseover="this.style.color='var(--text-primary)';" onmouseout="this.style.color='var(--text-secondary)';">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                     <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                 </svg>
@@ -19,11 +19,11 @@
         </div>
 
         <!-- 폼 카드 -->
-        <div style="background: white; border-radius: var(--radius-xl); padding: clamp(32px, 5vw, 48px); box-shadow: var(--shadow-md); border: 1px solid var(--border-light);">
+        <div style="background: var(--surface); border-radius: var(--radius-xl); padding: clamp(32px, 5vw, 48px); box-shadow: var(--shadow-md); border: 1px solid var(--border-light);">
             <form method="POST" enctype="multipart/form-data">
                 <div style="margin-bottom: 28px;">
                     <label style="display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-primary); margin-bottom: 10px;" for="name">
-                        이름 <span style="color: var(--ink);">*</span>
+                        이름 <span style="color: var(--text-primary);">*</span>
                     </label>
                     <input
                         type="text"
@@ -32,7 +32,7 @@
                         value="{{ member.name if member else '' }}"
                         required
                         style="width: 100%; padding: 14px 16px; font-size: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: var(--bg-secondary);"
-                        onfocus="this.style.borderColor='var(--ink)'; this.style.background='white';"
+                        onfocus="this.style.borderColor='var(--line-strong)'; this.style.background='var(--surface)';"
                         onblur="this.style.borderColor='var(--border-color)'; this.style.background='var(--bg-secondary)';"
                         placeholder="이름을 입력하세요"
                     >
@@ -40,7 +40,7 @@
 
                 <div style="margin-bottom: 28px;">
                     <label style="display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-primary); margin-bottom: 10px;" for="position">
-                        직책 <span style="color: var(--ink);">*</span>
+                        직책 <span style="color: var(--text-primary);">*</span>
                     </label>
                     <input
                         type="text"
@@ -49,7 +49,7 @@
                         value="{{ member.position if member else '' }}"
                         required
                         style="width: 100%; padding: 14px 16px; font-size: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: var(--bg-secondary);"
-                        onfocus="this.style.borderColor='var(--ink)'; this.style.background='white';"
+                        onfocus="this.style.borderColor='var(--line-strong)'; this.style.background='var(--surface)';"
                         onblur="this.style.borderColor='var(--border-color)'; this.style.background='var(--bg-secondary)';"
                         placeholder="예: 총학생회장, 기획국장"
                     >
@@ -70,21 +70,22 @@
                             style="width: 100%; padding: 14px 16px; font-size: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-secondary);"
                         >
                         <datalist id="department-options">
-                            <option value="회장단"></option>
-                            <option value="본부"></option>
-                            <option value="산하위원회"></option>
-                            <option value="중앙집행위원회 미디어소통국"></option>
+                            <option value="총학생회장단"></option>
+                            <option value="중앙집행위원회"></option>
                             <option value="중앙집행위원회 사무국"></option>
                             <option value="중앙집행위원회 재정국"></option>
-                            <option value="기획정책위원회 문화기획국"></option>
-                            <option value="기획정책위원회 대외협력국"></option>
-                            <option value="기획정책위원회 정책국"></option>
-                            <option value="인권복지위원회 홍보국"></option>
-                            <option value="인권복지위원회 기획국"></option>
-                            <option value="인권복지위원회 사무재정국"></option>
-                            <option value="교육복지위원회 홍보국"></option>
-                            <option value="교육복지위원회 기획국"></option>
-                            <option value="교육복지위원회 사무재정국"></option>
+                            <option value="중앙집행위원회 문화기획국"></option>
+                            <option value="중앙집행위원회 대외협력국"></option>
+                            <option value="교육정책위원회"></option>
+                            <option value="교육정책위원회 교육기획국"></option>
+                            <option value="교육정책위원회 인권복지국"></option>
+                            <option value="교육정책위원회 사무재정국"></option>
+                            <option value="교육정책위원회 정책국"></option>
+                            <option value="미디어소통위원회"></option>
+                            <option value="미디어소통위원회 홍보국"></option>
+                            <option value="시설관리위원회"></option>
+                            <option value="시설관리위원회 시설개선국"></option>
+                            <option value="시설관리위원회 안전관리국"></option>
                         </datalist>
                     </div>
 
@@ -99,7 +100,7 @@
                             name="student_id"
                             value="{{ member.student_id if member else '' }}"
                             style="width: 100%; padding: 14px 16px; font-size: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: var(--bg-secondary);"
-                            onfocus="this.style.borderColor='var(--ink)'; this.style.background='white';"
+                            onfocus="this.style.borderColor='var(--line-strong)'; this.style.background='var(--surface)';"
                             onblur="this.style.borderColor='var(--border-color)'; this.style.background='var(--bg-secondary)';"
                             placeholder="예: 2020123456"
                         >
@@ -115,7 +116,7 @@
                             name="major"
                             value="{{ member.major if member else '' }}"
                             style="width: 100%; padding: 14px 16px; font-size: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: var(--bg-secondary);"
-                            onfocus="this.style.borderColor='var(--ink)'; this.style.background='white';"
+                            onfocus="this.style.borderColor='var(--line-strong)'; this.style.background='var(--surface)';"
                             onblur="this.style.borderColor='var(--border-color)'; this.style.background='var(--bg-secondary)';"
                             placeholder="예: 컴퓨터공학과"
                         >
@@ -134,7 +135,7 @@
                             name="phone"
                             value="{{ member.phone if member else '' }}"
                             style="width: 100%; padding: 14px 16px; font-size: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: var(--bg-secondary);"
-                            onfocus="this.style.borderColor='var(--ink)'; this.style.background='white';"
+                            onfocus="this.style.borderColor='var(--line-strong)'; this.style.background='var(--surface)';"
                             onblur="this.style.borderColor='var(--border-color)'; this.style.background='var(--bg-secondary)';"
                             placeholder="예: 010-1234-5678"
                         >
@@ -150,7 +151,7 @@
                             name="email"
                             value="{{ member.email if member else '' }}"
                             style="width: 100%; padding: 14px 16px; font-size: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: var(--bg-secondary);"
-                            onfocus="this.style.borderColor='var(--ink)'; this.style.background='white';"
+                            onfocus="this.style.borderColor='var(--line-strong)'; this.style.background='var(--surface)';"
                             onblur="this.style.borderColor='var(--border-color)'; this.style.background='var(--bg-secondary)';"
                             placeholder="예: example@ku.edu"
                         >
@@ -165,7 +166,7 @@
                         type="file"
                         name="photo"
                         accept="image/*"
-                        style="width: 100%; padding: 12px; border: 2px solid var(--border-color); border-radius: var(--radius-md); background: white; cursor: pointer; font-family: 'Pretendard', -apple-system, sans-serif;"
+                        style="width: 100%; padding: 12px; border: 2px solid var(--border-color); border-radius: var(--radius-md); background: var(--surface); cursor: pointer; font-family: 'Pretendard', -apple-system, sans-serif;"
                     >
                     {% if member and member.photo_url %}
                     <div style="margin-top: 16px; text-align: center;">
@@ -181,8 +182,8 @@
                             type="url"
                             name="photo_url_text"
                             value="{{ member.photo_url if member and member.photo_url and member.photo_url.startswith('http') else '' }}"
-                            style="width: 100%; padding: 12px 14px; font-size: 0.95rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: white;"
-                            onfocus="this.style.borderColor='var(--ink)';"
+                            style="width: 100%; padding: 12px 14px; font-size: 0.95rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: var(--surface);"
+                            onfocus="this.style.borderColor='var(--line-strong)';"
                             onblur="this.style.borderColor='var(--border-color)';"
                             placeholder="https://..."
                         >
@@ -199,7 +200,7 @@
                         name="order"
                         value="{{ member.order if member else 0 }}"
                         style="width: 100%; padding: 14px 16px; font-size: 1rem; border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: var(--transition-base); background: var(--bg-secondary);"
-                        onfocus="this.style.borderColor='var(--ink)'; this.style.background='white';"
+                        onfocus="this.style.borderColor='var(--line-strong)'; this.style.background='var(--surface)';"
                         onblur="this.style.borderColor='var(--border-color)'; this.style.background='var(--bg-secondary)';"
                         placeholder="작을수록 먼저 표시됩니다"
                     >
@@ -208,7 +209,7 @@
                 <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                     <button
                         type="submit"
-                        style="flex: 1; min-width: 140px; padding: 16px 32px; background: var(--ink); color: white; border: none; border-radius: var(--radius-md); font-size: 1rem; font-weight: 600; cursor: pointer; transition: var(--transition-base); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);"
+                        style="flex: 1; min-width: 140px; padding: 16px 32px; background: var(--pill); color: var(--on-pill); border: none; border-radius: var(--radius-md); font-size: 1rem; font-weight: 600; cursor: pointer; transition: var(--transition-base); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);"
                         onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(0, 0, 0, 0.3)';"
                         onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(0, 0, 0, 0.2)';"
                     >

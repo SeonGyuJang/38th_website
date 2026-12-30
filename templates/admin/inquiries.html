@@ -5,7 +5,7 @@
 {% block content %}
 <style>
     .inquiry-card {
-        background: white;
+        background: var(--surface);
         border-radius: var(--radius);
         border: 1px solid var(--border-light);
         padding: 24px;
@@ -45,7 +45,7 @@
         border-radius: var(--radius);
         padding: 16px;
         margin-top: 12px;
-        border-left: 4px solid var(--ink);
+        border-left: 4px solid var(--line-strong);
     }
     .filter-tab {
         display: inline-flex;
@@ -58,47 +58,47 @@
         transition: all 0.15s;
         border: 1px solid var(--border-light);
         color: var(--text-secondary);
-        background: white;
+        background: var(--surface);
     }
     .filter-tab.active, .filter-tab:hover {
-        background: var(--ink);
-        color: white;
-        border-color: var(--ink);
+        background: var(--pill);
+        color: var(--on-pill);
+        border-color: var(--line-strong);
     }
     .inquiry-message-text {
-        color: #444;
+        color: var(--text-secondary);
         font-size: 0.95rem;
         line-height: 1.6;
         white-space: pre-wrap;
-        background: #f9f9f9;
+        background: var(--surface-2);
         border-radius: var(--radius);
         padding: 12px 16px;
         margin: 8px 0 0 0;
     }
 </style>
 
-<div style="background: #FAFAFA; min-height: 100vh; padding-top: 80px;">
+<div style="background: var(--surface-2); min-height: 100vh; padding-top: 80px;">
     <div class="container" style="padding-top: 40px; padding-bottom: 80px;">
 
         <!-- 헤더 -->
         <div style="margin-bottom: 40px;">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
-                <div style="width: 6px; height: 6px; background: var(--ink); border-radius: 50%;"></div>
-                <span style="color: var(--ink); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.8rem;">Admin</span>
+                <div style="width: 6px; height: 6px; background: var(--pill); border-radius: 50%;"></div>
+                <span style="color: var(--text-primary); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.8rem;">Admin</span>
             </div>
             <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
                 <div>
-                    <h1 style="font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 800; margin-bottom: 8px; color: #0a0a0a; letter-spacing: -0.03em;">
+                    <h1 style="font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 800; margin-bottom: 8px; color: var(--text-primary); letter-spacing: -0.03em;">
                         문의사항 관리
                     </h1>
-                    <p style="color: #666; font-size: 0.95rem;">
+                    <p style="color: var(--text-secondary); font-size: 0.95rem;">
                         학우들의 문의사항을 확인하고 답변을 작성하세요.
                         {% if pending_count > 0 %}
-                        <span style="color: var(--ink); font-weight: 700;">미답변 {{ pending_count }}건</span>
+                        <span style="color: var(--text-primary); font-weight: 700;">미답변 {{ pending_count }}건</span>
                         {% endif %}
                     </p>
                 </div>
-                <a href="{{ url_for('admin_dashboard') }}" style="padding: 10px 20px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius); text-decoration: none; color: var(--text-secondary); font-weight: 600; font-size: 0.9rem;">
+                <a href="{{ url_for('admin_dashboard') }}" style="padding: 10px 20px; background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius); text-decoration: none; color: var(--text-secondary); font-weight: 600; font-size: 0.9rem;">
                     ← 대시보드
                 </a>
             </div>
@@ -112,7 +112,7 @@
             <a href="{{ url_for('admin_inquiries', status='pending') }}" class="filter-tab {% if status_filter == 'pending' %}active{% endif %}">
                 미답변
                 {% if pending_count > 0 %}
-                <span style="margin-left: 6px; background: {% if status_filter == 'pending' %}rgba(255,255,255,0.3){% else %}var(--ink){% endif %}; color: {% if status_filter == 'pending' %}white{% else %}white{% endif %}; border-radius: var(--radius); padding: 1px 7px; font-size: 0.75rem;">{{ pending_count }}</span>
+                <span style="margin-left: 6px; background: {% if status_filter == 'pending' %}rgba(255,255,255,0.3){% else %}var(--pill){% endif %}; color: {% if status_filter == 'pending' %}var(--on-pill){% else %}var(--on-pill){% endif %}; border-radius: var(--radius); padding: 1px 7px; font-size: 0.75rem;">{{ pending_count }}</span>
                 {% endif %}
             </a>
             <a href="{{ url_for('admin_inquiries', status='replied') }}" class="filter-tab {% if status_filter == 'replied' %}active{% endif %}">
@@ -130,16 +130,16 @@
                             {% if inquiry.status == 'replied' %}✓ 답변 완료{% else %}미답변{% endif %}
                         </span>
                         <div>
-                            <span style="font-weight: 700; color: #0a0a0a; font-size: 1rem;">{{ inquiry.name }}</span>
-                            <span style="color: #888; font-size: 0.88rem; margin-left: 8px;">{{ inquiry.email }}</span>
+                            <span style="font-weight: 700; color: var(--text-primary); font-size: 1rem;">{{ inquiry.name }}</span>
+                            <span style="color: var(--text-tertiary); font-size: 0.88rem; margin-left: 8px;">{{ inquiry.email }}</span>
                         </div>
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="color: #aaa; font-size: 0.82rem;">
+                        <span style="color: var(--text-tertiary); font-size: 0.82rem;">
                             {{ inquiry.created_at.strftime('%Y.%m.%d %H:%M') if inquiry.created_at else '' }}
                         </span>
                         <form method="POST" action="{{ url_for('admin_inquiry_delete', inquiry_id=inquiry.id) }}" style="margin: 0;" onsubmit="return confirm('이 문의사항을 삭제하시겠습니까?')">
-                            <button type="submit" style="padding: 5px 12px; background: white; border: 1px solid #fca5a5; border-radius: var(--radius); color: #dc2626; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='#fee2e2'" onmouseout="this.style.background='white'">삭제</button>
+                            <button type="submit" style="padding: 5px 12px; background: var(--surface); border: 1px solid #fca5a5; border-radius: var(--radius); color: #dc2626; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.background='#fee2e2'" onmouseout="this.style.background='var(--surface)'">삭제</button>
                         </form>
                     </div>
                 </div>
@@ -151,26 +151,26 @@
                 {% if inquiry.status == 'replied' and inquiry.reply %}
                 <div class="reply-box">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <span style="color: var(--ink); font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">총학생회 답변</span>
-                        <span style="color: #aaa; font-size: 0.8rem;">
+                        <span style="color: var(--text-primary); font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">총학생회 답변</span>
+                        <span style="color: var(--text-tertiary); font-size: 0.8rem;">
                             {{ inquiry.replied_by }} ·
                             {{ inquiry.replied_at.strftime('%Y.%m.%d %H:%M') if inquiry.replied_at else '' }}
                         </span>
                     </div>
-                    <p style="margin: 0; color: #0a0a0a; font-size: 0.93rem; line-height: 1.6; white-space: pre-wrap;">{{ inquiry.reply }}</p>
+                    <p style="margin: 0; color: var(--text-primary); font-size: 0.93rem; line-height: 1.6; white-space: pre-wrap;">{{ inquiry.reply }}</p>
                 </div>
                 {% endif %}
 
                 <!-- 답변 작성 버튼 / 폼 -->
                 {% if inquiry.status == 'pending' %}
                 <div style="margin-top: 16px;">
-                    <button onclick="toggleReplyForm({{ inquiry.id }})" style="padding: 9px 20px; background: var(--ink); color: white; border: none; border-radius: var(--radius); font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+                    <button onclick="toggleReplyForm({{ inquiry.id }})" style="padding: 9px 20px; background: var(--pill); color: var(--on-pill); border: none; border-radius: var(--radius); font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: all 0.15s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
                         답변 작성
                     </button>
                 </div>
                 {% else %}
                 <div style="margin-top: 12px;">
-                    <button onclick="toggleReplyForm({{ inquiry.id }})" style="padding: 7px 16px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius); color: #666; font-weight: 600; font-size: 0.82rem; cursor: pointer; transition: all 0.15s;">
+                    <button onclick="toggleReplyForm({{ inquiry.id }})" style="padding: 7px 16px; background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius); color: var(--text-secondary); font-weight: 600; font-size: 0.82rem; cursor: pointer; transition: all 0.15s;">
                         답변 수정
                     </button>
                 </div>
@@ -178,15 +178,15 @@
 
                 <div class="reply-form" id="reply-form-{{ inquiry.id }}">
                     <form method="POST" action="{{ url_for('admin_inquiry_reply', inquiry_id=inquiry.id) }}">
-                        <label style="font-weight: 700; color: #0a0a0a; font-size: 0.9rem; display: block; margin-bottom: 8px;">
+                        <label style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem; display: block; margin-bottom: 8px;">
                             {{ inquiry.name }}님께 보낼 답변
                         </label>
                         <textarea name="reply" rows="5" placeholder="답변을 입력하세요. 작성 후 '이메일로 발송'을 누르면 신청자 이메일로 자동 발송됩니다." style="width: 100%; padding: 12px 16px; border: 1px solid var(--border-light); border-radius: var(--radius); font-size: 0.93rem; line-height: 1.6; resize: vertical; font-family: inherit; box-sizing: border-box;" required>{{ inquiry.reply or '' }}</textarea>
                         <div style="display: flex; gap: 8px; margin-top: 12px;">
-                            <button type="submit" style="padding: 10px 24px; background: var(--ink); color: white; border: none; border-radius: var(--radius); font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.15s;">
+                            <button type="submit" style="padding: 10px 24px; background: var(--pill); color: var(--on-pill); border: none; border-radius: var(--radius); font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.15s;">
                                 이메일로 발송
                             </button>
-                            <button type="button" onclick="toggleReplyForm({{ inquiry.id }})" style="padding: 10px 18px; background: white; border: 1px solid var(--border-light); border-radius: var(--radius); color: #666; font-weight: 600; font-size: 0.9rem; cursor: pointer;">
+                            <button type="button" onclick="toggleReplyForm({{ inquiry.id }})" style="padding: 10px 18px; background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius); color: var(--text-secondary); font-weight: 600; font-size: 0.9rem; cursor: pointer;">
                                 취소
                             </button>
                         </div>
@@ -195,7 +195,7 @@
             </div>
             {% endfor %}
         {% else %}
-            <div style="text-align: center; padding: 80px 20px; color: #aaa;">
+            <div style="text-align: center; padding: 80px 20px; color: var(--text-tertiary);">
                 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 16px; opacity: 0.5;">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                 </svg>

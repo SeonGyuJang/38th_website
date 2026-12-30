@@ -1,20 +1,14 @@
 {% extends "base.html" %}
 
 {% block content %}
-{% from "_macros.html" import wave with context %}
-
-<!-- 검정과 흰색이 물결을 경계로 반전되는 첫 화면 -->
 <section class="hero">
-    <div class="hero-water" aria-hidden="true">
-        <svg viewBox="0 0 2400 400" preserveAspectRatio="none">
-            <path d="M0 60C200 0 400 0 600 60S1000 120 1200 60S1600 0 1800 60S2200 120 2400 60V400H0Z"/>
-        </svg>
-    </div>
-    <p class="hero-top">고려대학교 세종캠퍼스 제39대 총학생회</p>
-    <h1 class="hero-word" lang="en">FLOW</h1>
-    <div class="hero-actions">
-        {% if nav_visible.meeting_room %}<a href="{{ url_for('meeting_room') }}" class="btn">회의실 대관</a>{% endif %}
-        {% if nav_visible.promises %}<a href="{{ url_for('promises') }}" class="btn btn-outline">공약 보기</a>{% endif %}
+    <div class="hero-board stitched">
+        <div class="hero-logo">{% include "_logo.svg" %}</div>
+        <h1 class="hero-title"><span class="silver-text">고려대학교 세종캠퍼스<br>제39대 총학생회 FLOW</span></h1>
+        <div class="hero-actions">
+            {% if nav_visible.meeting_room %}<a href="{{ url_for('meeting_room') }}" class="btn btn-invert">회의실 대관</a>{% endif %}
+            {% if nav_visible.promises %}<a href="{{ url_for('promises') }}" class="btn">공약 보기</a>{% endif %}
+        </div>
     </div>
 </section>
 
@@ -108,8 +102,8 @@
 {% endif %}
 
 {% if nav_visible.promises %}
-<section class="home-promise">
-    <div class="container">
+<section class="container">
+    <div class="home-promise stitched">
         <div class="home-head">
             <h2>공약 이행률</h2>
             <a href="{{ url_for('promises') }}">전체 공약 보기</a>
@@ -119,7 +113,6 @@
             <div style="width: {{ promise_rate }}%"></div>
         </div>
     </div>
-    {{ wave() }}
 </section>
 {% endif %}
 

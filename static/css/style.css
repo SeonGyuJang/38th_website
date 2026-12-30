@@ -1,35 +1,64 @@
 /* ============================================
    제39대 총학생회 FLOW 스타일
-   검정과 흰색만으로 면을 나누고, 두 면은 물결로 잇는다.
-   색은 오류처럼 의미가 필요한 곳에만 쓴다.
+   국·차장 모집 안내물의 색을 따른다.
+   차콜 가죽 바탕 + 은회색 글자 + 검정/흰색 라벨.
+   완전한 검정(#000)과 흰색(#fff)이 넓게 맞닿지 않게 한다.
+   유채색은 오류·상태처럼 의미가 필요한 곳에만 쓴다.
    ============================================ */
 
 :root {
-    --ink: #0a0a0a;
-    --ink-strong: #000000;
-    --ink-soft: #3d3d3d;
-    --ink-tint: #f2f2f2;
-    --paper: #ffffff;
-    --danger: #c62828;
-    --radius: 3px;
+    /* 가죽 판 (헤더·푸터·첫 화면). 테마와 관계없이 항상 어둡다 */
+    --leather: #232323;
+    --leather-edge: #1a1a1a;
+    --grain: url('../images/leather.webp');
+    --silver: #cfcccb;
 
-    /* 배경 컬러 */
-    --bg-primary: #ffffff;
-    --bg-secondary: #f4f4f4;
-    --bg-tertiary: #fafafa;
-    --bg-dark: var(--ink);
+    /* 라벨과 버튼 */
+    --pill: #0e0e0e;
+    --pill-hover: #000000;
+    --on-pill: #f1f0ef;
+    --plate: #f1f0ef;
+    --on-plate: #1c1c1c;
 
-    /* 텍스트 컬러 */
-    --text-primary: var(--ink);
-    --text-secondary: #666666;
-    --text-tertiary: #6b6b6b;
-    --text-light: #ffffff;
+    --danger: #b3332f;
+    --radius: 10px;
+}
 
-    /* 보더 & 디바이더 */
-    --border-color: #cfcfcf;
-    --border-light: #e2e2e2;
-    --divider: rgba(0, 0, 0, 0.06);
+/* 밝은 면이 필요한 곳: 관리자 화면(입력 작업)과 우측 알약 */
+:root {
+    --bg-primary: #2b2b2b;
+    --surface: #343434;
+    --surface-2: #3e3e3e;
+    --veil: 255, 255, 255;
+    --text-primary: #e6e4e3;
+    --text-secondary: #bdbab9;
+    --text-tertiary: #a5a2a1;
+    --border-light: #474747;
+    --border-color: #575757;
+    --line-strong: #8d8a89;
+}
 
+.theme-light {
+    background-image: none;
+    --bg-primary: #e9e8e7;
+    --surface: #f7f6f5;
+    --surface-2: #eeedec;
+    --veil: 0, 0, 0;
+    --text-primary: #262626;
+    --text-secondary: #595756;
+    --text-tertiary: #6d6a69;
+    --border-light: #dad8d7;
+    --border-color: #c6c3c2;
+    --line-strong: #3a3a3a;
+}
+
+:root,
+.theme-light {
+    --bg-secondary: var(--surface-2);
+    --bg-tertiary: var(--surface);
+}
+
+:root {
     /* 반경 (Radius) */
     --radius-sm: var(--radius);
     --radius-md: var(--radius);
@@ -39,11 +68,11 @@
     --radius-full: 999px;
 
     /* 그림자 (Shadow) */
-    --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.04);
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
-    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.10);
-    --shadow-xl: 0 24px 60px rgba(0, 0, 0, 0.12);
+    --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.12);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.12);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.18);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.24);
+    --shadow-xl: 0 24px 60px rgba(0, 0, 0, 0.3);
     --shadow-apple: 0 8px 30px rgba(0, 0, 0, 0.04);
 
     /* 간격 (Spacing) */
@@ -97,7 +126,7 @@ html {
 
 body {
     font-family: var(--font-system);
-    background: var(--bg-primary);
+    background: var(--bg-primary) var(--grain);
     color: var(--text-primary);
     line-height: 1.6;
     overflow-x: hidden;
@@ -210,8 +239,9 @@ button {
     left: 0;
     right: 0;
     z-index: var(--z-fixed);
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--leather) var(--grain);
+    color: var(--silver);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07), 0 4px 16px rgba(0, 0, 0, 0.25);
 }
 
 .nav {
@@ -227,15 +257,18 @@ button {
 .logo {
     display: flex;
     align-items: center;
-    gap: 14px;
-    color: var(--paper);
+    gap: 12px;
+    color: var(--silver);
+}
+
+.flow-logo {
+    display: block;
+    height: 100%;
+    width: auto;
 }
 
 .logo-mark {
-    font-size: 1.6rem;
-    font-weight: 900;
-    letter-spacing: -0.05em;
-    line-height: 1;
+    height: 42px;
 }
 
 .logo-text {
@@ -263,7 +296,7 @@ button {
 .menu-toggle span {
     width: 100%;
     height: 2px;
-    background: var(--paper);
+    background: var(--silver);
     transition: all var(--transition-base);
     transform-origin: center;
 }
@@ -287,7 +320,7 @@ button {
     top: 64px;
     left: 0;
     right: 0;
-    background: var(--ink);
+    background: var(--leather) var(--grain);
     max-height: 0;
     overflow: hidden;
     visibility: hidden;
@@ -305,14 +338,14 @@ button {
     padding: 16px clamp(20px, 4vw, 56px);
     font-size: 1.05rem;
     font-weight: 600;
-    color: var(--paper);
-    border-top: 1px solid #2a2a2a;
+    color: var(--silver);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     white-space: nowrap;
 }
 
 .nav-menu a.active {
-    background: var(--paper);
-    color: var(--ink);
+    background: var(--plate);
+    color: var(--on-plate);
 }
 
 @media (min-width: 1100px) {
@@ -339,20 +372,20 @@ button {
     .nav-menu a:hover,
     .nav-menu a.active {
         background: none;
-        color: var(--paper);
-        border-bottom-color: var(--paper);
+        color: var(--on-pill);
+        border-bottom-color: var(--on-pill);
     }
 }
 
 :focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--line-strong);
     outline-offset: 3px;
 }
 
 .header :focus-visible,
 .footer :focus-visible,
 .page-head :focus-visible {
-    outline-color: var(--paper);
+    outline-color: var(--on-pill);
 }
 
 /* ============================================
@@ -439,20 +472,20 @@ button {
 }
 
 .badge-primary {
-    background: var(--ink);
-    color: white;
+    background: var(--pill);
+    color: var(--on-pill);
 }
 
 .badge-success {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--pill);
+    color: var(--on-pill);
 }
 
 .badge-info,
 .badge-warning {
-    background: var(--paper);
-    color: var(--ink);
-    box-shadow: inset 0 0 0 1px var(--ink);
+    background: var(--surface);
+    color: var(--text-primary);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
 .badge-secondary {
@@ -468,8 +501,9 @@ button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--text-primary);
-    color: white;
+    background: var(--pill);
+    color: var(--on-pill);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
     padding: 14px 28px;
     border-radius: var(--radius-full);
     font-size: 0.95rem;
@@ -490,17 +524,17 @@ button {
 
 @media (hover: hover) {
     .btn:hover {
-        background: var(--ink-soft);
+        background: var(--pill-hover);
     }
 }
 
 .btn-primary {
-    background: var(--ink);
+    background: var(--pill);
 }
 
 @media (hover: hover) {
     .btn-primary:hover {
-        background: var(--ink-strong);
+        background: var(--pill-hover);
     }
 }
 
@@ -511,20 +545,20 @@ button {
 
 @media (hover: hover) {
     .btn-secondary:hover {
-        background: #e5e5ea;
+        background: var(--surface-2);
     }
 }
 
 .btn-outline {
     background: transparent;
-    border: 2px solid var(--ink);
-    color: var(--ink);
+    border: 2px solid var(--line-strong);
+    color: var(--text-primary);
 }
 
 @media (hover: hover) {
     .btn-outline:hover {
-        background: var(--ink);
-        color: white;
+        background: var(--pill);
+        color: var(--on-pill);
     }
 }
 
@@ -536,13 +570,13 @@ button {
 
 /* 검은 면 위의 버튼 */
 .btn-invert {
-    background: var(--paper);
-    color: var(--ink);
+    background: var(--plate);
+    color: var(--on-plate);
 }
 
 @media (hover: hover) {
     .btn-invert:hover {
-        background: #d9d9d9;
+        background: #d8d6d5;
     }
 }
 
@@ -551,7 +585,7 @@ button {
    ============================================ */
 
 .card {
-    background: white;
+    background: var(--surface);
     border-radius: var(--radius-lg);
     padding: var(--spacing-lg);
     box-shadow: var(--shadow-xs);
@@ -576,7 +610,7 @@ button {
     .card:hover {
         transform: translateY(-6px);
         box-shadow: var(--shadow-md);
-        border-color: var(--ink);
+        border-color: var(--line-strong);
     }
 }
 
@@ -681,9 +715,9 @@ button {
 .form-textarea:focus,
 .form-select:focus {
     outline: none;
-    border-color: var(--ink);
-    background: white;
-    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+    border-color: var(--line-strong);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px rgba(var(--veil), 0.1);
 }
 
 .form-textarea {
@@ -746,14 +780,14 @@ button {
 }
 
 .flash-success {
-    background: var(--ink);
-    color: var(--paper);
-    box-shadow: 0 0 0 1px var(--paper), var(--shadow-md);
+    background: var(--pill);
+    color: var(--on-pill);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), var(--shadow-lg);
 }
 
 .flash-error {
     background: var(--danger);
-    color: var(--paper);
+    color: var(--on-pill);
 }
 
 .flash-close {
@@ -764,44 +798,66 @@ button {
 }
 
 /* ============================================
-   물결 / 페이지 제목
+   가죽 판 / 페이지 제목
    ============================================ */
 
-.wave {
+/* 가장자리를 박음질한 판. 안쪽에 눌린 선이 한 줄 더 있다 */
+.stitched {
+    position: relative;
+    background: var(--leather) var(--grain);
+    color: var(--silver);
+    border: 1px solid #111111;
+    border-radius: 22px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 34px rgba(0, 0, 0, 0.35);
+}
+
+.stitched::before,
+.stitched::after {
+    content: '';
     position: absolute;
-    left: 0;
-    bottom: -1px;
-    width: 200%;
-    height: clamp(28px, 5vw, 64px);
-    fill: var(--paper);
+    pointer-events: none;
+}
+
+.stitched::before {
+    inset: 7px;
+    border: 2px dashed #0b0b0b;
+    border-radius: 16px;
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.16));
+}
+
+.stitched::after {
+    inset: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+}
+
+.silver-text {
+    color: var(--silver);
+    background: linear-gradient(180deg, #dedbda, #b5b2b1);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 .page-head {
-    position: relative;
-    overflow: hidden;
-    background: var(--ink);
-    color: var(--paper);
-    padding: clamp(112px, 16vw, 168px) 0 clamp(72px, 11vw, 128px);
-}
-
-.page-head-en {
-    font-size: 1rem;
-    font-weight: 600;
-    margin-bottom: 10px;
+    padding: clamp(104px, 12vw, 136px) 0 8px;
+    text-align: center;
 }
 
 .page-head h1 {
-    font-size: clamp(2.4rem, 7vw, 4.5rem);
-    font-weight: 900;
+    font-size: clamp(2.1rem, 5.5vw, 3.4rem);
+    font-weight: 800;
     letter-spacing: -0.04em;
-    line-height: 1.1;
+    line-height: 1.3;
     word-break: keep-all;
 }
 
 .page-head-desc {
-    margin-top: 16px;
-    font-size: clamp(1rem, 2vw, 1.15rem);
-    color: #c4c4c4;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line-strong);
+    font-size: clamp(1rem, 2vw, 1.1rem);
+    color: var(--text-secondary);
     word-break: keep-all;
 }
 
@@ -822,63 +878,37 @@ button {
    ============================================ */
 
 .hero {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    height: 100vh;
-    height: 100svh;
-    min-height: 540px;
-    max-height: 1000px;
-    background: var(--ink);
+    min-height: min(100svh, 900px);
+    display: flex;
+    padding: 84px clamp(12px, 2.5vw, 32px) clamp(12px, 2.5vw, 32px);
+}
+
+.hero-board {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     align-items: center;
-    padding: 104px 20px 48px;
+    justify-content: center;
+    gap: clamp(24px, 4.5vh, 44px);
+    padding: 56px 24px;
+    text-align: center;
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.1), transparent 45%),
+        var(--grain),
+        var(--leather);
 }
 
-.hero-water {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 52%;
-    z-index: -1;
+.hero-logo {
+    height: clamp(220px, 42vh, 380px);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
 }
 
-.hero-water svg {
-    display: block;
-    width: 200%;
-    height: 100%;
-    fill: var(--paper);
-    animation: flow 14s linear infinite;
-}
-
-/* 물결 한 주기가 화면 폭과 같아 이음매 없이 반복된다 */
-@keyframes flow {
-    to { transform: translateX(-50%); }
-}
-
-.hero-top {
-    color: var(--paper);
-    font-size: clamp(1rem, 2vw, 1.25rem);
-    font-weight: 600;
-}
-
-/* 물 위는 흰 글자, 물 아래는 검은 글자로 반전 */
-.hero-word {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: min(31vw, 62vh);
-    font-weight: 900;
-    letter-spacing: -0.06em;
-    line-height: 0.8;
-    padding-right: 0.06em;
-    color: #ffffff;
-    mix-blend-mode: difference;
-    pointer-events: none;
+.hero-title {
+    font-size: clamp(1.6rem, 4.4vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.35;
+    word-break: keep-all;
 }
 
 .hero-actions {
@@ -911,7 +941,7 @@ button {
     position: relative;
     overflow: hidden;
     height: clamp(180px, 30vw, 350px);
-    background: var(--ink);
+    background: var(--pill);
     border-radius: var(--radius);
 }
 
@@ -943,8 +973,8 @@ button {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--paper);
-    color: var(--ink);
+    background: var(--surface);
+    color: var(--text-primary);
     border-radius: 50%;
 }
 
@@ -965,13 +995,13 @@ button {
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: var(--ink);
-    border: 2px solid var(--paper);
+    background: var(--pill);
+    border: 2px solid var(--on-pill);
 }
 
 .banner-dot.active {
-    background: var(--paper);
-    border-color: var(--ink);
+    background: var(--surface);
+    border-color: var(--line-strong);
 }
 
 .home-section {
@@ -995,7 +1025,7 @@ button {
     align-items: baseline;
     gap: 16px;
     padding-bottom: 16px;
-    border-bottom: 2px solid currentColor;
+    border-bottom: 1px solid var(--line-strong);
 }
 
 .home-head h2 {
@@ -1056,15 +1086,11 @@ button {
 }
 
 .home-promise {
-    position: relative;
-    overflow: hidden;
-    background: var(--ink);
-    color: var(--paper);
-    padding: clamp(64px, 11vw, 128px) 0 clamp(104px, 16vw, 200px);
+    padding: clamp(28px, 6vw, 56px);
 }
 
 .home-rate {
-    font-size: clamp(7rem, 26vw, 17rem);
+    font-size: clamp(5rem, 17vw, 10rem);
     font-weight: 900;
     letter-spacing: -0.06em;
     line-height: 1;
@@ -1080,17 +1106,19 @@ button {
 
 .home-rate-bar {
     height: 12px;
-    box-shadow: inset 0 0 0 1px var(--paper);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    background: var(--pill);
 }
 
 .home-rate-bar div {
     height: 100%;
-    background: var(--paper);
+    background: var(--silver);
 }
 
 .home-links {
     display: grid;
-    border-top: 2px solid var(--ink);
+    border-top: 1px solid var(--line-strong);
 }
 
 .home-links a {
@@ -1099,7 +1127,7 @@ button {
     align-items: baseline;
     gap: 16px;
     padding: clamp(20px, 3.5vw, 32px) 0;
-    border-bottom: 1px solid var(--ink);
+    border-bottom: 1px solid var(--border-light);
     transition: background var(--transition-base), color var(--transition-base), padding var(--transition-base);
 }
 
@@ -1117,8 +1145,8 @@ button {
 
 @media (hover: hover) {
     .home-links a:hover {
-        background: var(--ink);
-        color: var(--paper);
+        background: var(--pill);
+        color: var(--on-pill);
         padding-left: 24px;
         padding-right: 24px;
     }
@@ -1129,17 +1157,14 @@ button {
    ============================================ */
 
 .footer {
-    background: var(--ink);
-    color: var(--paper);
-    padding: clamp(56px, 9vw, 96px) 0 32px;
+    background: var(--leather-edge) var(--grain);
+    color: var(--silver);
+    padding: clamp(48px, 7vw, 72px) 0 32px;
 }
 
 .footer-mark {
-    font-size: clamp(4rem, 14vw, 9rem);
-    font-weight: 900;
-    letter-spacing: -0.06em;
-    line-height: 0.9;
-    margin-bottom: clamp(32px, 6vw, 56px);
+    height: clamp(84px, 12vw, 120px);
+    margin-bottom: clamp(28px, 5vw, 44px);
 }
 
 .footer-grid {
@@ -1162,12 +1187,12 @@ button {
 .footer p {
     font-size: 0.95rem;
     line-height: 1.9;
-    color: #c4c4c4;
+    color: #a5a2a1;
 }
 
 .footer a:hover,
 .footer button:hover {
-    color: var(--paper);
+    color: var(--on-pill);
     text-decoration: underline;
     text-underline-offset: 4px;
 }
@@ -1184,9 +1209,9 @@ button {
     gap: 12px;
     margin-top: clamp(40px, 7vw, 64px);
     padding-top: 20px;
-    border-top: 1px solid #333333;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
     font-size: 0.85rem;
-    color: #a8a8a8;
+    color: #a5a2a1;
 }
 
 /* ============================================
@@ -1219,6 +1244,112 @@ button {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
 }
 
+/* 구조도: 위원회는 검정 라벨, 국은 흰 라벨, 사이를 선으로 잇는다 */
+.org-chart {
+    padding: clamp(32px, 6vw, 60px) clamp(28px, 4vw, 44px) clamp(28px, 4vw, 44px);
+    text-align: center;
+    font-weight: 700;
+}
+
+.org-chart-top {
+    display: inline-block;
+    padding: 14px 32px;
+    border-radius: var(--radius);
+    background: var(--pill);
+    color: var(--on-pill);
+    font-size: 1.15rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.org-chart ul {
+    list-style: none;
+}
+
+.org-chart-committees {
+    display: grid;
+    gap: 28px;
+    margin-top: 28px;
+}
+
+.org-chart-committees strong,
+.org-chart-committees li li {
+    position: relative;
+    display: block;
+    width: min(100%, 200px);
+    margin: 0 auto;
+    padding: 9px 10px;
+    border-radius: var(--radius-full);
+}
+
+.org-chart-committees strong {
+    background: var(--pill);
+    color: var(--on-pill);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.org-chart-committees li li {
+    width: min(82%, 160px);
+    margin-top: 14px;
+    background: var(--plate);
+    color: var(--on-plate);
+    font-size: 0.95rem;
+}
+
+.org-chart-committees li li::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    height: 14px;
+    border-left: 2px solid var(--plate);
+}
+
+@media (min-width: 768px) {
+    .org-chart-committees {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+        margin-top: 0;
+        padding-top: 64px;
+        position: relative;
+    }
+
+    .org-chart-committees > li {
+        position: relative;
+        padding: 0 6px;
+    }
+
+    /* 회장단에서 내려오는 선 */
+    .org-chart-committees::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 50%;
+        height: 32px;
+        border-left: 2px solid var(--plate);
+    }
+
+    .org-chart-committees > li::before {
+        content: '';
+        position: absolute;
+        top: -32px;
+        left: 0;
+        right: 0;
+        border-top: 2px solid var(--plate);
+    }
+
+    .org-chart-committees > li:first-child::before { left: calc(50% - 1px); }
+    .org-chart-committees > li:last-child::before { right: calc(50% - 1px); }
+
+    .org-chart-committees > li::after {
+        content: '';
+        position: absolute;
+        top: -32px;
+        left: calc(50% - 1px);
+        height: 32px;
+        border-left: 2px solid var(--plate);
+    }
+}
+
 .org-lead,
 .org-member {
     display: flex;
@@ -1228,8 +1359,8 @@ button {
 }
 
 .org-lead {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--leather-edge);
+    color: var(--on-pill);
     padding: clamp(28px, 5vw, 44px);
 }
 
@@ -1241,7 +1372,8 @@ button {
 }
 
 .org-member {
-    border: 1px solid var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border-light);
     padding: 22px;
 }
 
@@ -1264,7 +1396,7 @@ button {
 }
 
 .org-depts {
-    border-top: 2px solid var(--ink);
+    border-top: 2px solid var(--line-strong);
 }
 
 .org-depts > div {
@@ -1299,19 +1431,15 @@ button {
    ============================================ */
 
 .standalone-brand {
-    position: relative;
-    overflow: hidden;
-    background: var(--ink);
-    color: var(--paper);
-    text-align: center;
-    padding: clamp(48px, 10vh, 96px) 20px clamp(80px, 14vh, 128px);
+    padding: clamp(40px, 9vh, 88px) 20px 28px;
+    color: var(--silver);
 }
 
 .standalone-brand a {
-    font-size: clamp(4.5rem, 20vw, 9rem);
-    font-weight: 900;
-    letter-spacing: -0.06em;
-    line-height: 0.9;
+    display: block;
+    width: fit-content;
+    height: clamp(130px, 22vh, 190px);
+    margin: 0 auto;
 }
 
 .standalone-body {
@@ -1351,7 +1479,7 @@ button {
 }
 
 .standalone-contact {
-    border-top: 2px solid var(--ink);
+    border-top: 2px solid var(--line-strong);
 }
 
 .standalone-contact div {
@@ -1400,13 +1528,13 @@ button {
     gap: 16px;
     padding: 18px 22px;
     margin-bottom: 32px;
-    border: 1px solid var(--ink);
+    border: 1px solid var(--line-strong);
     border-radius: var(--radius);
 }
 
 .admin-maintenance.is-on {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--pill);
+    color: var(--on-pill);
 }
 
 .admin-maintenance span {
@@ -1417,7 +1545,7 @@ button {
 .admin-stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    border-top: 2px solid var(--ink);
+    border-top: 2px solid var(--line-strong);
     border-bottom: 1px solid var(--border-light);
 }
 
@@ -1450,9 +1578,9 @@ button {
 }
 
 .admin-menu a:hover {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--paper);
+    background: var(--pill);
+    border-color: var(--line-strong);
+    color: var(--on-pill);
 }
 
 .admin-menu strong {
@@ -1470,7 +1598,7 @@ button {
     padding: 0 7px;
     border-radius: var(--radius-full);
     background: var(--danger);
-    color: var(--paper);
+    color: var(--on-pill);
     font-size: 0.8rem;
     font-style: normal;
     line-height: 22px;
@@ -1524,8 +1652,8 @@ button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--ink);
-    color: white;
+    background: var(--pill);
+    color: var(--on-pill);
     padding: 12px 28px;
     border-radius: 980px;
     font-size: 0.95rem;
@@ -1538,7 +1666,7 @@ button {
 
 .btn-ku:hover {
     transform: scale(1.02);
-    background: var(--ink-strong);
+    background: var(--pill-hover);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
 }
 
@@ -1548,7 +1676,7 @@ button {
 
 /* 카드 UI */
 .apple-card {
-    background: white;
+    background: var(--surface);
     border-radius: var(--radius-xl);
     padding: 32px;
     box-shadow: var(--shadow-apple);
@@ -1562,6 +1690,10 @@ button {
 }
 
 /* 조직도 전용 탭 버튼 */
+.org-chart + .tab-container {
+    margin-top: clamp(40px, 7vw, 72px);
+}
+
 .tab-container {
     display: inline-flex;
     background: var(--bg-secondary);
@@ -1582,8 +1714,8 @@ button {
 }
 
 .tab-btn.active {
-    background: var(--ink);
-    color: white;
+    background: var(--plate);
+    color: var(--on-plate);
 }
 
 /* ============================================
@@ -1600,13 +1732,10 @@ button {
     flex-direction: column;
     align-items: center;
     gap: 0;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: var(--plate);
     border-radius: var(--radius-full);
     padding: 8px 0;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.2);
     transition: box-shadow var(--transition-base);
 }
 
@@ -1634,8 +1763,8 @@ button {
 }
 
 .widget-btn:hover {
-    background: rgba(0, 0, 0, 0.08);
-    color: var(--ink);
+    background: rgba(var(--veil), 0.08);
+    color: var(--text-primary);
     transform: scale(1.08);
 }
 
@@ -1767,7 +1896,7 @@ button {
 
 .widget-modal-close,
 .widget-modal-fullscreen {
-    background: rgba(0, 0, 0, 0.06);
+    background: rgba(var(--veil), 0.06);
     border: none;
     width: 32px;
     height: 32px;
@@ -1793,7 +1922,7 @@ button {
 
 .widget-modal-close:hover,
 .widget-modal-fullscreen:hover {
-    background: rgba(0, 0, 0, 0.12);
+    background: rgba(var(--veil), 0.12);
     color: var(--text-primary);
 }
 
@@ -1822,9 +1951,9 @@ button {
     text-align: center;
     font-size: 0.85rem;
     font-weight: 600;
-    color: var(--ink);
+    color: var(--text-primary);
     padding: 8px 14px;
-    background: rgba(0, 0, 0, 0.05);
+    background: rgba(var(--veil), 0.05);
     border-radius: var(--radius-full);
     flex: 1;
     box-sizing: border-box;
@@ -1835,10 +1964,10 @@ button {
     display: none;
     flex-shrink: 0;
     padding: 7px 14px;
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--line-strong);
     border-radius: var(--radius-full);
     background: transparent;
-    color: var(--ink);
+    color: var(--text-primary);
     font-size: 0.82rem;
     font-weight: 700;
     cursor: pointer;
@@ -1847,8 +1976,8 @@ button {
 }
 
 .menu-view-toggle.is-all {
-    background: var(--ink);
-    color: white;
+    background: var(--plate);
+    color: var(--on-plate);
 }
 
 .menu-tabs {
@@ -1874,8 +2003,8 @@ button {
 }
 
 .menu-tab.active {
-    background: var(--ink);
-    color: white;
+    background: var(--plate);
+    color: var(--on-plate);
 }
 
 .menu-scroll-wrapper {
@@ -1887,7 +2016,7 @@ button {
 
 .menu-scroll-wrapper::-webkit-scrollbar { height: 5px; }
 .menu-scroll-wrapper::-webkit-scrollbar-track { background: var(--bg-secondary); }
-.menu-scroll-wrapper::-webkit-scrollbar-thumb { background: var(--ink); border-radius: 3px; opacity: 0.6; }
+.menu-scroll-wrapper::-webkit-scrollbar-thumb { background: var(--pill); border-radius: 3px; opacity: 0.6; }
 
 .widget-menu-table {
     width: 100%;
@@ -1908,8 +2037,8 @@ button {
 }
 
 .widget-menu-table thead th {
-    background: var(--ink);
-    color: white;
+    background: var(--pill);
+    color: var(--on-pill);
     font-weight: 700;
     font-size: 0.88rem;
     position: sticky;
@@ -1919,16 +2048,16 @@ button {
 }
 
 .widget-menu-table tbody th {
-    background: var(--ink-tint);
+    background: var(--surface-2);
     font-weight: 700;
-    color: var(--ink);
+    color: var(--text-primary);
     font-size: 0.8rem;
     text-align: center;
     min-width: 90px;
     position: sticky;
     left: 0;
     z-index: 1;
-    border-right: 2px solid rgba(0, 0, 0, 0.15);
+    border-right: 2px solid var(--border-color);
 }
 
 .widget-menu-table tbody tr:hover td {
@@ -2106,10 +2235,10 @@ button {
         transform: translateY(-50%);
         width: 22px;
         height: 42px;
-        background: rgba(255, 255, 255, 0.92);
+        background: var(--plate);
         backdrop-filter: blur(20px) saturate(180%);
         -webkit-backdrop-filter: blur(20px) saturate(180%);
-        border: 1px solid rgba(255, 255, 255, 0.6);
+        border: 0;
         border-radius: 10px 0 0 10px;
         cursor: pointer;
         box-shadow: -3px 0 12px rgba(0, 0, 0, 0.1);
@@ -2120,7 +2249,7 @@ button {
     }
 
     .widget-collapse-tab:active {
-        background: rgba(245, 245, 247, 0.95);
+        background: #d8d6d5;
     }
 
     .widget-collapse-tab svg {
@@ -2183,8 +2312,8 @@ button {
 
 /* 사이드 위젯 문의 버튼 활성 상태 */
 .widget-btn--inquiry.is-active {
-    background: rgba(0, 0, 0, 0.1);
-    color: var(--ink);
+    background: rgba(var(--veil), 0.1);
+    color: var(--text-primary);
 }
 
 
@@ -2196,7 +2325,7 @@ button {
     left: auto;
     width: 340px;
     max-width: calc(100vw - 160px);
-    background: white;
+    background: var(--surface);
     border-radius: 16px;
     box-shadow: 0 8px 40px rgba(0, 0, 0, 0.15), 0 2px 8px rgba(0,0,0,0.08);
     z-index: 998;
@@ -2215,8 +2344,8 @@ button {
 }
 
 .chat-panel-header {
-    background: var(--ink);
-    color: white;
+    background: var(--pill);
+    color: var(--on-pill);
     padding: 16px 20px;
     display: flex;
     align-items: center;
@@ -2226,7 +2355,7 @@ button {
 .chat-panel-close {
     background: none;
     border: none;
-    color: white;
+    color: var(--on-pill);
     font-size: 1.5rem;
     cursor: pointer;
     line-height: 1;
@@ -2254,21 +2383,21 @@ button {
 .chat-welcome-icon {
     width: 60px;
     height: 60px;
-    background: var(--ink);
+    background: var(--pill);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 16px;
-    color: white;
+    color: var(--on-pill);
 }
 
 .chat-start-btn {
     display: block;
     width: 100%;
     padding: 12px;
-    background: var(--ink);
-    color: white;
+    background: var(--pill);
+    color: var(--on-pill);
     border: none;
     border-radius: 10px;
     font-size: 0.95rem;
@@ -2296,7 +2425,7 @@ button {
     display: block;
     font-size: 0.83rem;
     font-weight: 700;
-    color: #444;
+    color: var(--text-secondary);
     margin-bottom: 6px;
 }
 
@@ -2304,22 +2433,22 @@ button {
 .chat-form-textarea {
     width: 100%;
     padding: 10px 12px;
-    border: 1.5px solid #e0e0e0;
+    border: 1.5px solid var(--border-light);
     border-radius: 8px;
     font-size: 0.9rem;
     font-family: inherit;
     transition: border-color 0.15s, box-shadow 0.15s;
     box-sizing: border-box;
-    background: #fafafa;
-    color: #0a0a0a;
+    background: var(--surface-2);
+    color: var(--text-primary);
 }
 
 .chat-form-input:focus,
 .chat-form-textarea:focus {
     outline: none;
-    border-color: var(--ink);
-    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
-    background: white;
+    border-color: var(--line-strong);
+    box-shadow: 0 0 0 3px rgba(var(--veil), 0.1);
+    background: var(--surface);
 }
 
 .chat-form-textarea {
@@ -2344,8 +2473,8 @@ button {
     gap: 8px;
     width: 100%;
     padding: 12px;
-    background: var(--ink);
-    color: white;
+    background: var(--pill);
+    color: var(--on-pill);
     border: none;
     border-radius: 10px;
     font-size: 0.95rem;
@@ -2371,7 +2500,7 @@ button {
     padding: 9px;
     background: none;
     border: none;
-    color: #888;
+    color: var(--text-tertiary);
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
@@ -2380,7 +2509,7 @@ button {
 }
 
 .chat-back-btn:hover {
-    color: #444;
+    color: var(--text-secondary);
 }
 
 /* 스피너 */

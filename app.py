@@ -350,7 +350,7 @@ def send_booking_submitted_user_email(booking):
     subject = f'[총학생회] 회의실 {room_name} 대관 신청이 승인되었습니다'
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #0a0a0a; padding: 32px 40px;">
+      <div style="background: #232323; padding: 32px 40px;">
         <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제39대 총학생회 FLOW</h1>
         <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">회의실 대관 신청 승인 안내</p>
       </div>
@@ -387,7 +387,7 @@ def send_booking_admin_notification_email(booking):
     subject = f'[총학생회] 새로운 회의실 대관 신청 - {booking["applicant_name"]} (회의실 {room_name})'
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #0a0a0a; padding: 32px 40px;">
+      <div style="background: #232323; padding: 32px 40px;">
         <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">관리자 알림</h1>
         <p style="color: rgba(255,255,255,0.7); margin: 8px 0 0 0; font-size: 14px;">새로운 회의실 대관 신청이 접수되었습니다</p>
       </div>
@@ -431,7 +431,7 @@ def send_booking_approved_email(booking):
     note_html = f'<p style="color: #444; font-size: 14px; margin: 16px 0 0 0;"><strong>관리자 메모:</strong> {admin_note}</p>' if admin_note else ''
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #0a0a0a; padding: 32px 40px;">
+      <div style="background: #232323; padding: 32px 40px;">
         <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제39대 총학생회 FLOW</h1>
         <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">회의실 대관 신청 승인 안내</p>
       </div>
@@ -467,7 +467,7 @@ def send_booking_rejected_email(booking):
     note_html = f'<p style="color: #444; font-size: 14px; margin: 16px 0 0 0;"><strong>거절 사유:</strong> {admin_note}</p>' if admin_note else ''
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #0a0a0a; padding: 32px 40px;">
+      <div style="background: #232323; padding: 32px 40px;">
         <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제39대 총학생회 FLOW</h1>
         <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">회의실 대관 신청 결과 안내</p>
       </div>
@@ -503,7 +503,7 @@ def send_booking_cancelled_by_admin_email(booking, cancel_reason=None):
         </div>"""
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #0a0a0a; padding: 32px 40px;">
+      <div style="background: #232323; padding: 32px 40px;">
         <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제39대 총학생회 FLOW</h1>
         <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">회의실 대관 취소 안내</p>
       </div>
@@ -536,7 +536,7 @@ def send_booking_user_cancelled_email(booking):
     subject = f'[총학생회] 회의실 {room_name} 대관 취소 확인'
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #0a0a0a; padding: 32px 40px;">
+      <div style="background: #232323; padding: 32px 40px;">
         <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제39대 총학생회 FLOW</h1>
         <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">회의실 대관 취소 확인</p>
       </div>
@@ -572,7 +572,7 @@ def send_cancellation_admin_notification_email(booking):
     subject = f'[총학생회] 회의실 대관 취소 알림 - {booking["applicant_name"]} (회의실 {room_name})'
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #0a0a0a; padding: 32px 40px;">
+      <div style="background: #232323; padding: 32px 40px;">
         <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">관리자 알림</h1>
         <p style="color: rgba(255,255,255,0.7); margin: 8px 0 0 0; font-size: 14px;">사용자가 예약을 취소했습니다</p>
       </div>
@@ -616,7 +616,7 @@ def send_inquiry_admin_notification(inquiry):
     subject = f'[총학생회] 새로운 문의사항 접수 - {inquiry["name"]}'
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #0a0a0a; padding: 32px 40px;">
+      <div style="background: #232323; padding: 32px 40px;">
         <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제39대 총학생회 FLOW</h1>
         <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">새로운 문의사항이 접수되었습니다</p>
       </div>
@@ -648,7 +648,7 @@ def send_inquiry_reply_email(inquiry, reply_text):
     subject = f'[총학생회] 문의하신 내용에 대한 답변입니다'
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #0a0a0a; padding: 32px 40px;">
+      <div style="background: #232323; padding: 32px 40px;">
         <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제39대 총학생회 FLOW</h1>
         <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">문의사항 답변 안내</p>
       </div>
@@ -662,8 +662,8 @@ def send_inquiry_reply_email(inquiry, reply_text):
           <p style="color: #888; font-size: 12px; font-weight: 700; margin: 0 0 8px 0; text-transform: uppercase; letter-spacing: 0.05em;">원래 문의 내용</p>
           <p style="color: #555; font-size: 14px; margin: 0; white-space: pre-wrap;">{inquiry['message']}</p>
         </div>
-        <div style="background: #f0f7ff; border-radius: 8px; padding: 20px; border-left: 4px solid #0a0a0a;">
-          <p style="color: #0a0a0a; font-size: 12px; font-weight: 700; margin: 0 0 8px 0; text-transform: uppercase; letter-spacing: 0.05em;">총학생회 답변</p>
+        <div style="background: #f0f7ff; border-radius: 8px; padding: 20px; border-left: 4px solid #232323;">
+          <p style="color: #232323; font-size: 12px; font-weight: 700; margin: 0 0 8px 0; text-transform: uppercase; letter-spacing: 0.05em;">총학생회 답변</p>
           <p style="color: #1a1a1a; font-size: 15px; margin: 0; white-space: pre-wrap;">{reply_text}</p>
         </div>
         <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">추가 문의사항이 있으시면 dsng3419@korea.ac.kr로 연락주세요.</p>
@@ -2161,7 +2161,7 @@ def admin_email_test():
             ok = send_email(
                 to_email,
                 '[총학생회] 이메일 발송 테스트',
-                '<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px;background:#f9f9f9;border-radius:12px;"><h2 style="color:#0a0a0a;">이메일 발송 테스트 성공!</h2><p>회의실 대관 시스템의 이메일이 정상적으로 작동하고 있습니다.</p></div>'
+                '<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px;background:#f9f9f9;border-radius:12px;"><h2 style="color:#232323;">이메일 발송 테스트 성공!</h2><p>회의실 대관 시스템의 이메일이 정상적으로 작동하고 있습니다.</p></div>'
             )
             test_result = ('success', f'{to_email} 으로 테스트 이메일 발송 성공!') if ok else ('error', '발송 실패 — 서버 로그(터미널)를 확인하세요.')
 

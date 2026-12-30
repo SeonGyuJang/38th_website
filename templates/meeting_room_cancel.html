@@ -10,51 +10,51 @@
         to   { opacity: 1; transform: translateY(0); }
     }
     .cancel-card {
-        background: white;
+        background: var(--surface);
         border-radius: var(--radius);
         padding: 40px;
         box-shadow: 0 2px 16px rgba(0,0,0,0.06);
-        border: 1px solid #e8e8ed;
+        border: 1px solid var(--border-light);
         animation: fadeInUp 0.45s cubic-bezier(0.16,1,0.3,1) backwards;
     }
     .form-input {
         width: 100%;
         padding: 12px 16px;
-        border: 1.5px solid #e5e5e5;
+        border: 1.5px solid var(--border-light);
         border-radius: var(--radius);
         font-size: 0.95rem;
         transition: border-color 0.2s, box-shadow 0.2s;
         outline: none;
         box-sizing: border-box;
         font-family: inherit;
-        color: #0a0a0a;
+        color: var(--text-primary);
     }
     .form-input:focus {
-        border-color: var(--ink);
-        box-shadow: 0 0 0 3px rgba(0, 0, 0,0.1);
+        border-color: var(--line-strong);
+        box-shadow: 0 0 0 3px rgba(var(--veil), 0.1);
     }
     .form-label {
         display: block;
         font-size: 0.875rem;
         font-weight: 700;
-        color: #444;
+        color: var(--text-secondary);
         margin-bottom: 6px;
     }
     .booking-item {
-        border: 1.5px solid #e8e8ed;
+        border: 1.5px solid var(--border-light);
         border-radius: var(--radius);
         padding: 20px 24px;
         transition: border-color 0.2s, box-shadow 0.2s;
     }
     .booking-item:hover {
-        border-color: var(--ink);
+        border-color: var(--line-strong);
         box-shadow: 0 4px 16px rgba(0, 0, 0,0.08);
     }
     .btn-primary {
         width: 100%;
         padding: 14px;
-        background: var(--ink);
-        color: white;
+        background: var(--pill);
+        color: var(--on-pill);
         border: none;
         border-radius: var(--radius);
         font-size: 1rem;
@@ -62,7 +62,7 @@
         cursor: pointer;
         transition: background 0.2s, transform 0.15s;
     }
-    .btn-primary:hover { background: #0a0a0a; transform: translateY(-1px); }
+    .btn-primary:hover { background: var(--pill); transform: translateY(-1px); }
     .btn-cancel-action {
         padding: 9px 18px;
         background: #fee2e2;
@@ -90,7 +90,7 @@
     }
     .modal-overlay.active { display: flex; }
     .modal-box {
-        background: white;
+        background: var(--surface);
         border-radius: var(--radius);
         padding: 36px;
         max-width: 420px;
@@ -105,13 +105,13 @@
     }
 </style>
 
-{% call page_head('Meeting Room', '예약 취소', '이메일로 예약을 조회한 뒤, 예약할 때 정한 비밀번호로 취소할 수 있습니다') %}<a href="{{ url_for('meeting_room') }}" class="btn btn-invert btn-small">회의실 대관으로</a>{% endcall %}
+{% call page_head('예약 취소', '이메일로 예약을 조회한 뒤, 예약할 때 정한 비밀번호로 취소할 수 있습니다') %}<a href="{{ url_for('meeting_room') }}" class="btn btn-invert btn-small">회의실 대관으로</a>{% endcall %}
 <div class="container" style="padding-top: clamp(40px, 7vw, 72px); padding-bottom: 100px; max-width: 640px;">
 
 
     <!-- Step 1: 이메일 조회 카드 -->
     <div class="cancel-card" style="margin-bottom: 24px;">
-        <h2 style="font-size:1.05rem;font-weight:800;color:#0a0a0a;margin:0 0 18px 0;">
+        <h2 style="font-size:1.05rem;font-weight:800;color:var(--text-primary);margin:0 0 18px 0;">
             1단계 — 이메일로 예약 조회
         </h2>
         <form method="POST" action="{{ url_for('meeting_room_cancel') }}">
@@ -132,10 +132,10 @@
     <!-- Step 2: 예약 목록 (이메일 조회 후) -->
     {% if bookings is not none %}
     <div class="cancel-card" style="animation-delay:0.08s;">
-        <h2 style="font-size:1.05rem;font-weight:800;color:#0a0a0a;margin:0 0 6px 0;">
+        <h2 style="font-size:1.05rem;font-weight:800;color:var(--text-primary);margin:0 0 6px 0;">
             2단계 — 취소할 예약 선택
         </h2>
-        <p style="color:#888;font-size:0.85rem;margin:0 0 20px 0;">{{ searched_email }} 으로 조회된 예약 목록입니다.</p>
+        <p style="color:var(--text-tertiary);font-size:0.85rem;margin:0 0 20px 0;">{{ searched_email }} 으로 조회된 예약 목록입니다.</p>
 
         {% if bookings %}
         <div style="display:flex;flex-direction:column;gap:12px;">
@@ -144,19 +144,19 @@
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
                     <div style="flex:1;min-width:0;">
                         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-                            <span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;background: var(--ink);border-radius:var(--radius);color:white;font-weight:800;font-size:0.9rem;flex-shrink:0;">{{ b.room_number }}</span>
-                            <span style="font-size:1rem;font-weight:800;color:#0a0a0a;">회의실 {{ b.room_number }}호</span>
+                            <span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;background: var(--pill);border-radius:var(--radius);color:var(--on-pill);font-weight:800;font-size:0.9rem;flex-shrink:0;">{{ b.room_number }}</span>
+                            <span style="font-size:1rem;font-weight:800;color:var(--text-primary);">회의실 {{ b.room_number }}호</span>
                             <span style="padding:3px 10px;border-radius:var(--radius);font-size:0.75rem;font-weight:700;
-                                         box-shadow:inset 0 0 0 1px var(--ink);background:{{ 'var(--ink)' if b.status == 'approved' else 'white' }};
-                                         color:{{ 'white' if b.status == 'approved' else 'var(--ink)' }};">
+                                         box-shadow:inset 0 0 0 1px var(--line-strong);background:{{ 'var(--pill)' if b.status == 'approved' else 'var(--surface)' }};
+                                         color:{{ 'var(--on-pill)' if b.status == 'approved' else 'var(--text-primary)' }};">
                                 {{ '승인됨' if b.status == 'approved' else '검토 중' }}
                             </span>
                         </div>
-                        <div style="font-size:0.9rem;color:#444;font-weight:600;">
+                        <div style="font-size:0.9rem;color:var(--text-secondary);font-weight:600;">
                             {{ b.booking_date }} &nbsp;·&nbsp; {{ b.start_time }} ~ {{ b.end_time }}
                         </div>
                         {% if b.organization %}
-                        <div style="font-size:0.8rem;color:#aaa;margin-top:3px;">{{ b.organization }}</div>
+                        <div style="font-size:0.8rem;color:var(--text-tertiary);margin-top:3px;">{{ b.organization }}</div>
                         {% endif %}
                         {% if not b.booking_password_hash %}
                         <div style="font-size:0.78rem;color:#f59e0b;margin-top:6px;font-weight:600;">
@@ -171,7 +171,7 @@
                     </button>
                     {% else %}
                     <a href="mailto:dsng3419@korea.ac.kr?subject=[예약취소 문의] 회의실 {{ b.room_number }}호 {{ b.booking_date }}"
-                       style="padding:9px 18px;background:#f3f4f6;color:#6b7280;border-radius:var(--radius);font-size:0.85rem;font-weight:700;text-decoration:none;flex-shrink:0;display:inline-block;">
+                       style="padding:9px 18px;background:var(--surface-2);color:#6b7280;border-radius:var(--radius);font-size:0.85rem;font-weight:700;text-decoration:none;flex-shrink:0;display:inline-block;">
                         문의하기
                     </a>
                     {% endif %}
@@ -180,7 +180,7 @@
             {% endfor %}
         </div>
         {% else %}
-        <div style="text-align:center;padding:40px 20px;color:#aaa;">
+        <div style="text-align:center;padding:40px 20px;color:var(--text-tertiary);">
             <p style="font-size:0.95rem;font-weight:600;margin:0;">조회된 예약이 없습니다.</p>
             <p style="font-size:0.85rem;margin:8px 0 0 0;">이미 취소되었거나 지난 예약은 표시되지 않습니다.</p>
         </div>
@@ -194,9 +194,9 @@
 <div class="modal-overlay" id="cancelModal" onclick="closeCancelModal(event)">
     <div class="modal-box" onclick="event.stopPropagation()">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-            <h3 style="margin:0;font-size:1.1rem;font-weight:800;color:#0a0a0a;">예약 취소 확인</h3>
-            <button onclick="closeCancelModal()" style="width:32px;height:32px;border-radius:50%;background:#f5f5f7;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"/></svg>
+            <h3 style="margin:0;font-size:1.1rem;font-weight:800;color:var(--text-primary);">예약 취소 확인</h3>
+            <button onclick="closeCancelModal()" style="width:32px;height:32px;border-radius:50%;background:var(--surface-2);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M12 4L4 12M4 4l8 8" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round"/></svg>
             </button>
         </div>
 
@@ -207,16 +207,16 @@
             <input type="hidden" name="booking_id" id="cancelBookingId">
             <input type="hidden" name="email" id="cancelEmail">
             <div style="margin-bottom:20px;">
-                <label class="form-label">예약 시 설정한 비밀번호 <span style="color:var(--ink);">*</span></label>
+                <label class="form-label">예약 시 설정한 비밀번호 <span style="color:var(--text-primary);">*</span></label>
                 <input type="password" name="booking_password" id="cancelPasswordInput" class="form-input" placeholder="비밀번호를 입력하세요" required autocomplete="current-password">
             </div>
             <div style="display:flex;gap:10px;">
                 <button type="button" onclick="closeCancelModal()"
-                        style="flex:1;padding:13px;background:#f3f4f6;color:#555;border:none;border-radius:var(--radius);font-size:0.95rem;font-weight:700;cursor:pointer;">
+                        style="flex:1;padding:13px;background:var(--surface-2);color:var(--text-secondary);border:none;border-radius:var(--radius);font-size:0.95rem;font-weight:700;cursor:pointer;">
                     돌아가기
                 </button>
                 <button type="submit"
-                        style="flex:1;padding:13px;background:#991b1b;color:white;border:none;border-radius:var(--radius);font-size:0.95rem;font-weight:700;cursor:pointer;transition:background 0.2s;"
+                        style="flex:1;padding:13px;background:#991b1b;color:var(--on-pill);border:none;border-radius:var(--radius);font-size:0.95rem;font-weight:700;cursor:pointer;transition:background 0.2s;"
                         onmouseover="this.style.background='#7f1d1d';" onmouseout="this.style.background='#991b1b';">
                     취소 확인
                 </button>

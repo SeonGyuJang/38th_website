@@ -1,11 +1,10 @@
 {# 헤더·푸터 없이 단독으로 보이는 화면(로그인, 비공개 안내, 점검)의 공통 틀 #}
-{% from "_macros.html" import wave %}
 <!DOCTYPE html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0a0a0a">
+    <meta name="theme-color" content="#232323">
     <title>{% block title %}{% endblock %} - 고려대학교 세종캠퍼스 제39대 총학생회 FLOW</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='defaults/icons/flow.svg') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -13,8 +12,7 @@
 </head>
 <body class="standalone">
     <div class="standalone-brand">
-        <a href="{{ url_for('index') }}" lang="en">FLOW</a>
-        {{ wave() }}
+        <a href="{{ url_for('index') }}" aria-label="제39대 총학생회 FLOW 홈">{% include "_logo.svg" %}</a>
     </div>
     <main class="standalone-body">
         {% block content %}{% endblock %}

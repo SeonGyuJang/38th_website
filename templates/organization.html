@@ -4,9 +4,27 @@
 
 {% block content %}
 {% from "_macros.html" import page_head with context %}
-{{ page_head('Organization', '조직도', '제39대 총학생회 구성원을 소개합니다') }}
+{{ page_head('조직도', '제39대 총학생회 구성원을 소개합니다') }}
 
+{% set committees = [
+    ('중앙집행위원회', ['사무국', '재정국', '문화기획국', '대외협력국']),
+    ('교육정책위원회', ['교육기획국', '인권복지국', '사무재정국', '정책국']),
+    ('미디어소통위원회', ['홍보국']),
+    ('시설관리위원회', ['시설개선국', '안전관리국']),
+] %}
 <div class="container org">
+    <div class="org-chart stitched">
+        <div class="org-chart-top">총학생회장단</div>
+        <ul class="org-chart-committees">
+            {% for name, bureaus in committees %}
+            <li>
+                <strong>{{ name }}</strong>
+                <ul>{% for bureau in bureaus %}<li>{{ bureau }}</li>{% endfor %}</ul>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
     {% if departments %}
     <div class="tab-container">
         <button type="button" onclick="switchView('simple')" id="tab-simple" class="tab-btn active">간략하게 보기</button>
@@ -73,7 +91,7 @@
         {% endfor %}
     </div>
     {% else %}
-    <p class="empty-note">제39대 총학생회 조직도를 준비하고 있습니다.</p>
+    <p class="empty-note">구성원 소개를 준비하고 있습니다.</p>
     {% endif %}
 </div>
 

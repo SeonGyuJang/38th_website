@@ -1,19 +1,10 @@
-{# 흰 물결. 검정 면 아래쪽에 겹쳐 흰 면으로 이어지게 한다. #}
-{% macro wave() %}
-<svg class="wave" viewBox="0 0 2400 80" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 40C200 0 400 0 600 40S1000 80 1200 40S1600 0 1800 40S2200 80 2400 40V80H0Z"/>
-</svg>
-{% endmacro %}
-
 {# 공개 페이지 공통 제목 영역. call 블록으로 버튼을 넣을 수 있다. #}
-{% macro page_head(en, title, description) %}
+{% macro page_head(title, description) %}
 <section class="page-head">
     <div class="container">
-        <p class="page-head-en" lang="en">{{ en }}</p>
-        <h1>{{ title }}</h1>
+        <h1><span class="silver-text">{{ title }}</span></h1>
         <p class="page-head-desc">{{ description }}</p>
         {% if caller %}<div class="page-head-actions">{{ caller() }}</div>{% endif %}
     </div>
-    {{ wave() }}
 </section>
 {% endmacro %}

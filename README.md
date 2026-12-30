@@ -22,8 +22,8 @@
 
 ## 디자인 특징
 
-- **고려대학교 브랜드 컬러**: 크림슨 레드(#961A32) 적용
-- **애플 스타일**: 깔끔하고 세련된 UI/UX
+- **차콜 가죽 + 은회색**: 국·차장 모집 안내물의 색과 질감 적용
+- **검정/흰색 라벨**: 완전한 흑백이 넓게 맞닿지 않게 하고 라벨에만 사용
 - **모바일 우선 반응형 디자인**: 모든 기기에서 최적화된 화면
 - **직관적인 네비게이션**: 쉽고 빠른 정보 접근
 
@@ -186,16 +186,15 @@ SECRET_KEY=your-secret-key-here
 FLASK_ENV=development
 \`\`\`
 
-## 임기 교체 (데이터 초기화)
+## 38대와 39대 분리 운영
 
-`.env`에 Supabase 키가 있는 컴퓨터에서 실행합니다. 자세한 내용은 스크립트 상단 설명을 참고하세요.
+| | 38대 비범 | 39대 FLOW |
+|---|---|---|
+| 브랜치 | `claude/student-council-website-Qcy1V` (기본 브랜치) | `39th-flow` |
+| Supabase | 기존 프로젝트 | 새 프로젝트 |
+| Heroku | 기존 앱 | 새 앱 |
 
-```bash
-python reset_for_new_term.py            # 미리보기 (삭제 없음)
-python reset_for_new_term.py --execute  # 백업 후 삭제
-```
-
-주의: `seed_data.py`, `seed_to_supabase.py`는 38대 데이터를 다시 넣으므로 실행하지 마세요.
+두 브랜치는 서로 병합하지 않습니다. 39대 환경을 만드는 방법은 [39TH_SETUP.md](39TH_SETUP.md)를 보세요.
 
 ## 배포
 
