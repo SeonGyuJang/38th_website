@@ -967,7 +967,7 @@
             html += `<tr style="${rowBg}">
                 <td class="grid-date-cell${todayCls}">
                     <div style="font-weight:800;">${d.getMonth()+1}/${d.getDate()}</div>
-                    <div style="font-size:0.72rem;color:${isToday(dateStr)?'var(--ink)':'#aaa'};font-weight:700;">${DAY_NAMES[d.getDay()]}</div>
+                    <div style="font-size:0.72rem;color:${isToday(dateStr)?'var(--text-primary)':'#aaa'};font-weight:700;">${DAY_NAMES[d.getDay()]}</div>
                     ${isToday(dateStr) ? '<div style="font-size:0.6rem;color:var(--text-primary);font-weight:700;">TODAY</div>' : ''}
                 </td>`;
 
