@@ -1,7 +1,6 @@
 from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, session, send_from_directory, g
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from flask_compress import Compress
-from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
 from config import Config
 from database import init_supabase
@@ -11,20 +10,14 @@ from admin_user import AdminUser
 from datetime import datetime, date, timedelta
 import tempfile
 import os
-import shutil
 import threading
 import smtplib
 import json
-import random
-import re
-import string
-import requests
-import calendar as calendar_module
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
 # ============================================
-# 셔틀버스 & 식단표 모듈 (kus_bus_website 포팅)
+# 식단표 모듈
 # ============================================
 _menu_data = None
 _is_crawling = False
@@ -221,16 +214,16 @@ def init_default_files():
     서버 시작 시 초기화 함수
 
     Note: Supabase Storage를 사용하므로 파일 복사는 더 이상 필요하지 않습니다.
-    로고는 static/defaults/logo.png에서 직접 서빙됩니다.
+    파비콘은 static/defaults/icons/flow.svg에서 직접 서빙됩니다.
     기타 파일들은 Supabase Storage에서 관리됩니다.
     """
     # uploads 폴더 구조 생성 (로컬 개발 환경을 위해)
     uploads_dir = app.config['UPLOAD_FOLDER']
-    for subfolder in ['banners', 'files', 'images', 'minutes', 'profiles', 'programs', 'regulations', 'archives']:
+    for subfolder in ['banners', 'files', 'images', 'minutes', 'profiles', 'regulations', 'archives']:
         os.makedirs(os.path.join(uploads_dir, subfolder), exist_ok=True)
 
     print('✓ 서버 초기화 완료')
-    print('  - 로고: static/defaults/logo.png에서 서빙')
+    print('  - 파비콘: static/defaults/icons/flow.svg에서 서빙')
     print('  - 업로드 파일: Supabase Storage에 저장')
 
 # ============================================
@@ -249,146 +242,19 @@ def get_room_display_name(room_number):
     return ROOM_DISPLAY_NAMES.get(int(room_number), f'{room_number}호')
 
 # ============================================
-# 버스 예약 - 방향/노선 매핑
-# ============================================
-
-BUS_DIRECTIONS = {
-    'seoul_to_sejong': {
-        'label': '서울 → 세종',
-        'time': '07:30',
-        'short': '오전 세종행 버스',
-        'stop_label': '탑승 장소',
-        'route': [
-            {'name': '강남역 5번 출구 파리크라상', 'time': '07:30', 'note': '출발'},
-            {'name': '양재역 2번 출구 SC제일은행', 'time': '07:35', 'note': '경유'},
-            {'name': '죽전 간이정류장', 'time': '07:50', 'note': '경유'},
-            {'name': '신갈 버스정류장', 'time': '07:55', 'note': '경유'},
-            {'name': '고려대학교 세종캠퍼스', 'time': '09:30', 'note': '도착'},
-        ],
-        'selectable_stops': ['강남역 5번 출구 파리크라상', '양재역 2번 출구 SC제일은행', '죽전 간이정류장', '신갈 버스정류장'],
-        'route_note': '교통 상황에 따라 각 정류장 경유 시각 및 도착 시각은 달라질 수 있습니다.',
-    },
-    'sejong_to_seoul': {
-        'label': '세종 → 서울',
-        'time': '19:30',
-        'short': '오후 서울행 버스',
-        'stop_label': '하차 장소',
-        'route': [
-            {'name': '고려대학교 세종캠퍼스', 'time': '19:30', 'note': '출발'},
-            {'name': '신갈 버스정류장', 'time': '21:15', 'note': '경유'},
-            {'name': '죽전 간이정류장', 'time': '21:30', 'note': '경유'},
-            {'name': '양재역 2번 출구 맞은편', 'time': '21:55', 'note': '경유'},
-            {'name': '강남역 5번 출구 맞은편', 'time': '22:00', 'note': '도착'},
-        ],
-        'selectable_stops': ['신갈 버스정류장', '죽전 간이정류장', '양재역 2번 출구 맞은편', '강남역 5번 출구 맞은편'],
-        'route_note': '교통 상황에 따라 각 정류장 경유 시각 및 도착 시각은 달라질 수 있습니다.',
-    },
-}
-
-# 정류장 이름 -> 시각 매핑을 미리 계산해 둔다 (중간 경유지 탑승 시 해당 정류장 시각을 바로 조회하기 위함)
-for _direction_info in BUS_DIRECTIONS.values():
-    _direction_info['stop_times'] = {stop['name']: stop['time'] for stop in _direction_info.get('route', [])}
-
-
-def get_stop_departure_time(direction_info, stop_name):
-    """예약자가 선택한 탑승/하차 정류장의 실제 시각을 반환한다.
-    중간 경유지를 선택한 경우 그 정류장의 시각을, 선택하지 않았거나 매칭되지 않으면
-    노선의 기본(출발지) 시각을 반환한다."""
-    if not direction_info:
-        return ''
-    if stop_name:
-        stop_time = direction_info.get('stop_times', {}).get(stop_name)
-        if stop_time:
-            return stop_time
-    return direction_info.get('time', '')
-
-
-app.jinja_env.globals['get_stop_departure_time'] = get_stop_departure_time
-
-
-BUS_BOOKING_CUTOFF_DAYS = 7  # 탑승일 기준 이 일수 이전까지만 예약 가능 (지나면 자동 마감)
-
-
-def _date_range_strs(start_str, end_str):
-    """'YYYY-MM-DD' 시작~종료(포함) 날짜 문자열 리스트 생성"""
-    start = datetime.strptime(start_str, '%Y-%m-%d').date()
-    end = datetime.strptime(end_str, '%Y-%m-%d').date()
-    days = (end - start).days
-    return [(start + timedelta(days=i)).strftime('%Y-%m-%d') for i in range(days + 1)]
-
-
-# 탑승일 그룹별 예약 마감일 / 운행 확정 메일 발송일 안내
-# (해당 그룹의 탑승일들은 마감일까지 일괄 예약을 받고, 다음날 운행 확정 메일을 일괄 발송합니다)
-BUS_RESERVATION_SCHEDULE_GROUPS = [
-    {
-        'dates': _date_range_strs('2026-09-14', '2026-09-18'),
-        'range_label': '9/14 ~ 9/18',
-        'deadline_label': '9/6',
-        'confirm_label': '9/7',
-    },
-    {
-        'dates': _date_range_strs('2026-09-21', '2026-09-22'),
-        'range_label': '9/21 ~ 9/22',
-        'deadline_label': '9/13',
-        'confirm_label': '9/14',
-    },
-    {
-        'dates': _date_range_strs('2026-09-28', '2026-09-30'),
-        'range_label': '9/28 ~ 9/30',
-        'deadline_label': '9/20',
-        'confirm_label': '9/21',
-    },
-]
-
-BUS_RESERVATION_SCHEDULE_BY_DATE = {
-    d: group for group in BUS_RESERVATION_SCHEDULE_GROUPS for d in group['dates']
-}
-
-BUS_PAYMENT_STATUS_LABELS = {
-    'pending': '입금 대기',
-    'paid': '입금 완료',
-    'cancelled': '취소됨',
-    'expired': '만료됨',
-}
-
-BUS_BOOKING_STATUS_LABELS = {
-    'reserved': '예약됨 (운행 확정 대기)',
-    'confirmed': '운행 확정',
-    'cancelled': '취소됨',
-}
-
-
-def get_bus_direction_info(direction):
-    """direction 코드에 대한 표시 정보 반환"""
-    return BUS_DIRECTIONS.get(direction, {'label': direction, 'time': '', 'short': direction})
-
-
-def generate_bus_order_number():
-    """PayAction 주문번호 생성 (22자 이하, 영문/숫자)"""
-    ts = datetime.now().strftime('%Y%m%d%H%M%S')
-    suffix = ''.join(random.choices(string.digits, k=4))
-    return f'BUS{ts}{suffix}'
-
-
-BUS_BOOKING_OPEN_SETTING_KEY = 'bus_booking_open'
-
-# ============================================
 # 공개 페이지 공개/비공개(오픈/클로즈) 설정
 # ============================================
 # 관리자 대시보드(사이트 설정)에서 각 메뉴를 켜고 끌 수 있다.
 # 꺼진 페이지는 일반 학우에게는 노출되지 않고(내비게이션에서도 숨김),
 # 서버 쪽에서도 해당 페이지의 데이터 조회를 건너뛰어 불필요한 트래픽을 줄인다.
-# 버스 예약은 기존 정책을 그대로 유지하기 위해 기본값이 '비공개(false)'이고,
-# 나머지 메뉴는 이미 공개되어 있던 기존 동작을 깨지 않도록 기본값이 '공개(true)'이다.
+# 별도 설정이 없으면 모든 메뉴는 공개 상태다.
 PAGE_VISIBILITY_CONFIG = [
     {'key': 'organization', 'setting_key': 'page_open_organization', 'label': '조직도', 'default': 'true'},
     {'key': 'promises', 'setting_key': 'page_open_promises', 'label': '공약', 'default': 'true'},
     {'key': 'minutes', 'setting_key': 'page_open_minutes', 'label': '회의록', 'default': 'true'},
     {'key': 'regulations', 'setting_key': 'page_open_regulations', 'label': '회칙', 'default': 'true'},
     {'key': 'schedule', 'setting_key': 'page_open_schedule', 'label': '일정', 'default': 'true'},
-    {'key': 'programs', 'setting_key': 'page_open_programs', 'label': '프로그램', 'default': 'true'},
     {'key': 'meeting_room', 'setting_key': 'page_open_meeting_room', 'label': '회의실 대관', 'default': 'true'},
-    {'key': 'bus', 'setting_key': BUS_BOOKING_OPEN_SETTING_KEY, 'label': '버스 예약', 'default': 'false'},
     {'key': 'archive', 'setting_key': 'page_open_archive', 'label': '아카이브', 'default': 'true'},
 ]
 PAGE_VISIBILITY_BY_KEY = {c['key']: c for c in PAGE_VISIBILITY_CONFIG}
@@ -414,34 +280,6 @@ def page_closed_response(key):
     """비공개 처리된 페이지에 접근했을 때 보여줄 안내 페이지"""
     label = PAGE_VISIBILITY_BY_KEY.get(key, {}).get('label', '이 페이지')
     return render_template('page_closed.html', page_title=label)
-
-
-def is_bus_booking_open():
-    """버스 예약 페이지 공개 여부. 관리자가 명시적으로 열기 전까지는 기본적으로 닫혀 있다."""
-    return is_page_open('bus')
-
-
-def is_bus_trip_booking_deadline_passed(trip_date_str):
-    """탑승일 기준 BUS_BOOKING_CUTOFF_DAYS일 전이 지나면 자동으로 예약을 마감한다."""
-    trip_date = datetime.strptime(trip_date_str, '%Y-%m-%d').date()
-    deadline = trip_date - timedelta(days=BUS_BOOKING_CUTOFF_DAYS)
-    return date.today() > deadline
-
-
-# 관리자가 회차별로 설정할 수 있는 예약 잠금 오버라이드 값
-BUS_BOOKING_OVERRIDE_TO_DB = {'auto': None, 'open': 'open', 'closed': 'closed'}
-
-
-def is_bus_trip_locked(trip):
-    """회차의 예약 잠금 여부. 관리자가 회차별로 강제로 열거나(open) 잠그면(closed) 그
-    설정이 탑승일 기준 자동 마감 로직보다 우선한다. 오버라이드가 없으면(auto) 기존처럼
-    탑승 BUS_BOOKING_CUTOFF_DAYS일 전이 지났는지로 판단한다."""
-    override = trip.get('booking_override')
-    if override == 'open':
-        return False
-    if override == 'closed':
-        return True
-    return is_bus_trip_booking_deadline_passed(trip['trip_date'])
 
 
 @app.context_processor
@@ -506,97 +344,14 @@ def send_email_async(to_email, subject, html):
     thread.start()
 
 
-# ============================================
-# PayAction (무통장입금 자동확인) 연동 함수
-# https://payaction.app/developer
-# ============================================
-
-def payaction_create_order(order_number, amount, orderer_name, orderer_phone, orderer_email, billing_name, auto_cancel_at=None):
-    """PayAction에 주문을 등록해 무통장입금 자동확인을 요청합니다.
-
-    PAYACTION_API_KEY / PAYACTION_MALL_ID가 설정되어 있지 않으면 조용히 False를 반환합니다.
-    이 경우에도 예약 자체는 '입금 대기' 상태로 생성되며, 관리자가 관리자 페이지에서
-    입금을 수동으로 확인 처리할 수 있습니다.
-    """
-    api_key = app.config.get('PAYACTION_API_KEY')
-    mall_id = app.config.get('PAYACTION_MALL_ID')
-    if not api_key or not mall_id:
-        print(f'[PayAction 미설정] 주문 등록 생략. order_number={order_number}')
-        return False
-
-    base_url = app.config.get('PAYACTION_BASE_URL', 'https://api.payaction.app')
-    payload = {
-        'order_number': order_number,
-        'order_amount': amount,
-        'order_date': datetime.now().strftime('%Y-%m-%dT%H:%M:%S+09:00'),
-        'billing_name': billing_name,
-        'orderer_name': orderer_name,
-    }
-    if orderer_phone:
-        payload['orderer_phone_number'] = orderer_phone
-    if orderer_email:
-        payload['orderer_email'] = orderer_email
-    if auto_cancel_at:
-        payload['auto_cancel_date'] = auto_cancel_at.strftime('%Y-%m-%dT%H:%M:%S+09:00')
-
-    try:
-        resp = requests.post(
-            f'{base_url}/order',
-            json=payload,
-            headers={
-                'Content-Type': 'application/json',
-                'x-api-key': api_key,
-                'x-mall-id': mall_id,
-            },
-            timeout=10,
-        )
-        data = resp.json() if resp.content else {}
-        if resp.status_code == 200 and data.get('status') == 'success':
-            print(f'[PayAction 주문 등록 성공] order_number={order_number}')
-            return True
-        print(f'[PayAction 주문 등록 실패] order_number={order_number}, status={resp.status_code}, body={data}')
-        return False
-    except Exception as e:
-        print(f'[PayAction 주문 등록 오류] order_number={order_number}: {type(e).__name__}: {e}')
-        return False
-
-
-def payaction_cancel_order(order_number):
-    """PayAction에 등록된 주문을 취소합니다."""
-    api_key = app.config.get('PAYACTION_API_KEY')
-    mall_id = app.config.get('PAYACTION_MALL_ID')
-    if not api_key or not mall_id:
-        return False
-
-    base_url = app.config.get('PAYACTION_BASE_URL', 'https://api.payaction.app')
-    try:
-        resp = requests.post(
-            f'{base_url}/orders/{order_number}/cancel',
-            headers={
-                'x-api-key': api_key,
-                'x-mall-id': mall_id,
-            },
-            timeout=10,
-        )
-        data = resp.json() if resp.content else {}
-        if resp.status_code == 200 and data.get('status') == 'success':
-            print(f'[PayAction 주문 취소 성공] order_number={order_number}')
-            return True
-        print(f'[PayAction 주문 취소 실패] order_number={order_number}, status={resp.status_code}, body={data}')
-        return False
-    except Exception as e:
-        print(f'[PayAction 주문 취소 오류] order_number={order_number}: {type(e).__name__}: {e}')
-        return False
-
-
 def send_booking_submitted_user_email(booking):
     """대관 신청 완료 이메일 (신청자에게)"""
     room_name = get_room_display_name(booking['room_number'])
     subject = f'[총학생회] 회의실 {room_name} 대관 신청이 승인되었습니다'
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #1A7F37; padding: 32px 40px;">
-        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제38대 총학생회 비범</h1>
+      <div style="background: #0a0a0a; padding: 32px 40px;">
+        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제39대 총학생회 FLOW</h1>
         <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">회의실 대관 신청 승인 안내</p>
       </div>
       <div style="background: white; padding: 40px;">
@@ -615,7 +370,7 @@ def send_booking_submitted_user_email(booking):
         <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">문의사항은 dsng3419@korea.ac.kr로 연락주세요.</p>
       </div>
       <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
-        <p style="color: #999; font-size: 12px; margin: 0;">© 2026 고려대학교 세종캠퍼스 제38대 총학생회 비범</p>
+        <p style="color: #999; font-size: 12px; margin: 0;">© 2027 고려대학교 세종캠퍼스 제39대 총학생회 FLOW</p>
       </div>
     </div>
     """
@@ -632,7 +387,7 @@ def send_booking_admin_notification_email(booking):
     subject = f'[총학생회] 새로운 회의실 대관 신청 - {booking["applicant_name"]} (회의실 {room_name})'
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #1a1a1a; padding: 32px 40px;">
+      <div style="background: #0a0a0a; padding: 32px 40px;">
         <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">관리자 알림</h1>
         <p style="color: rgba(255,255,255,0.7); margin: 8px 0 0 0; font-size: 14px;">새로운 회의실 대관 신청이 접수되었습니다</p>
       </div>
@@ -654,7 +409,7 @@ def send_booking_admin_notification_email(booking):
         </div>
       </div>
       <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
-        <p style="color: #999; font-size: 12px; margin: 0;">© 2026 고려대학교 세종캠퍼스 제38대 총학생회 비범</p>
+        <p style="color: #999; font-size: 12px; margin: 0;">© 2027 고려대학교 세종캠퍼스 제39대 총학생회 FLOW</p>
       </div>
     </div>
     """
@@ -676,8 +431,8 @@ def send_booking_approved_email(booking):
     note_html = f'<p style="color: #444; font-size: 14px; margin: 16px 0 0 0;"><strong>관리자 메모:</strong> {admin_note}</p>' if admin_note else ''
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #1A7F37; padding: 32px 40px;">
-        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제38대 총학생회 비범</h1>
+      <div style="background: #0a0a0a; padding: 32px 40px;">
+        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제39대 총학생회 FLOW</h1>
         <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">회의실 대관 신청 승인 안내</p>
       </div>
       <div style="background: white; padding: 40px;">
@@ -697,7 +452,7 @@ def send_booking_approved_email(booking):
         <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">문의사항은 dsng3419@korea.ac.kr로 연락주세요.</p>
       </div>
       <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
-        <p style="color: #999; font-size: 12px; margin: 0;">© 2026 고려대학교 세종캠퍼스 제38대 총학생회 비범</p>
+        <p style="color: #999; font-size: 12px; margin: 0;">© 2027 고려대학교 세종캠퍼스 제39대 총학생회 FLOW</p>
       </div>
     </div>
     """
@@ -712,8 +467,8 @@ def send_booking_rejected_email(booking):
     note_html = f'<p style="color: #444; font-size: 14px; margin: 16px 0 0 0;"><strong>거절 사유:</strong> {admin_note}</p>' if admin_note else ''
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #6c757d; padding: 32px 40px;">
-        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제38대 총학생회 비범</h1>
+      <div style="background: #0a0a0a; padding: 32px 40px;">
+        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제39대 총학생회 FLOW</h1>
         <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">회의실 대관 신청 결과 안내</p>
       </div>
       <div style="background: white; padding: 40px;">
@@ -728,7 +483,7 @@ def send_booking_rejected_email(booking):
         <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">문의사항은 dsng3419@korea.ac.kr로 연락주세요.</p>
       </div>
       <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
-        <p style="color: #999; font-size: 12px; margin: 0;">© 2026 고려대학교 세종캠퍼스 제38대 총학생회 비범</p>
+        <p style="color: #999; font-size: 12px; margin: 0;">© 2027 고려대학교 세종캠퍼스 제39대 총학생회 FLOW</p>
       </div>
     </div>
     """
@@ -748,8 +503,8 @@ def send_booking_cancelled_by_admin_email(booking, cancel_reason=None):
         </div>"""
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #961A32; padding: 32px 40px;">
-        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제38대 총학생회 비범</h1>
+      <div style="background: #0a0a0a; padding: 32px 40px;">
+        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제39대 총학생회 FLOW</h1>
         <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">회의실 대관 취소 안내</p>
       </div>
       <div style="background: white; padding: 40px;">
@@ -768,7 +523,7 @@ def send_booking_cancelled_by_admin_email(booking, cancel_reason=None):
         <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">문의사항은 dsng3419@korea.ac.kr 또는 010-6598-6414로 연락주세요.</p>
       </div>
       <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
-        <p style="color: #999; font-size: 12px; margin: 0;">© 2026 고려대학교 세종캠퍼스 제38대 총학생회 비범</p>
+        <p style="color: #999; font-size: 12px; margin: 0;">© 2027 고려대학교 세종캠퍼스 제39대 총학생회 FLOW</p>
       </div>
     </div>
     """
@@ -781,8 +536,8 @@ def send_booking_user_cancelled_email(booking):
     subject = f'[총학생회] 회의실 {room_name} 대관 취소 확인'
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #444; padding: 32px 40px;">
-        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제38대 총학생회 비범</h1>
+      <div style="background: #0a0a0a; padding: 32px 40px;">
+        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제39대 총학생회 FLOW</h1>
         <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">회의실 대관 취소 확인</p>
       </div>
       <div style="background: white; padding: 40px;">
@@ -800,7 +555,7 @@ def send_booking_user_cancelled_email(booking):
         <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">재신청은 회의실 대관 페이지에서 하실 수 있습니다. 문의: dsng3419@korea.ac.kr</p>
       </div>
       <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
-        <p style="color: #999; font-size: 12px; margin: 0;">© 2026 고려대학교 세종캠퍼스 제38대 총학생회 비범</p>
+        <p style="color: #999; font-size: 12px; margin: 0;">© 2027 고려대학교 세종캠퍼스 제39대 총학생회 FLOW</p>
       </div>
     </div>
     """
@@ -817,7 +572,7 @@ def send_cancellation_admin_notification_email(booking):
     subject = f'[총학생회] 회의실 대관 취소 알림 - {booking["applicant_name"]} (회의실 {room_name})'
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #374151; padding: 32px 40px;">
+      <div style="background: #0a0a0a; padding: 32px 40px;">
         <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">관리자 알림</h1>
         <p style="color: rgba(255,255,255,0.7); margin: 8px 0 0 0; font-size: 14px;">사용자가 예약을 취소했습니다</p>
       </div>
@@ -836,7 +591,7 @@ def send_cancellation_admin_notification_email(booking):
         </div>
       </div>
       <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
-        <p style="color: #999; font-size: 12px; margin: 0;">© 2026 고려대학교 세종캠퍼스 제38대 총학생회 비범</p>
+        <p style="color: #999; font-size: 12px; margin: 0;">© 2027 고려대학교 세종캠퍼스 제39대 총학생회 FLOW</p>
       </div>
     </div>
     """
@@ -861,8 +616,8 @@ def send_inquiry_admin_notification(inquiry):
     subject = f'[총학생회] 새로운 문의사항 접수 - {inquiry["name"]}'
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #961A32; padding: 32px 40px;">
-        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제38대 총학생회 비범</h1>
+      <div style="background: #0a0a0a; padding: 32px 40px;">
+        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제39대 총학생회 FLOW</h1>
         <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">새로운 문의사항이 접수되었습니다</p>
       </div>
       <div style="background: white; padding: 40px;">
@@ -877,7 +632,7 @@ def send_inquiry_admin_notification(inquiry):
         </div>
       </div>
       <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
-        <p style="color: #999; font-size: 12px; margin: 0;">© 2026 고려대학교 세종캠퍼스 제38대 총학생회 비범</p>
+        <p style="color: #999; font-size: 12px; margin: 0;">© 2027 고려대학교 세종캠퍼스 제39대 총학생회 FLOW</p>
       </div>
     </div>
     """
@@ -893,8 +648,8 @@ def send_inquiry_reply_email(inquiry, reply_text):
     subject = f'[총학생회] 문의하신 내용에 대한 답변입니다'
     html = f"""
     <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #961A32; padding: 32px 40px;">
-        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제38대 총학생회 비범</h1>
+      <div style="background: #0a0a0a; padding: 32px 40px;">
+        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제39대 총학생회 FLOW</h1>
         <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">문의사항 답변 안내</p>
       </div>
       <div style="background: white; padding: 40px;">
@@ -907,299 +662,18 @@ def send_inquiry_reply_email(inquiry, reply_text):
           <p style="color: #888; font-size: 12px; font-weight: 700; margin: 0 0 8px 0; text-transform: uppercase; letter-spacing: 0.05em;">원래 문의 내용</p>
           <p style="color: #555; font-size: 14px; margin: 0; white-space: pre-wrap;">{inquiry['message']}</p>
         </div>
-        <div style="background: #f0f7ff; border-radius: 8px; padding: 20px; border-left: 4px solid #961A32;">
-          <p style="color: #961A32; font-size: 12px; font-weight: 700; margin: 0 0 8px 0; text-transform: uppercase; letter-spacing: 0.05em;">총학생회 답변</p>
+        <div style="background: #f0f7ff; border-radius: 8px; padding: 20px; border-left: 4px solid #0a0a0a;">
+          <p style="color: #0a0a0a; font-size: 12px; font-weight: 700; margin: 0 0 8px 0; text-transform: uppercase; letter-spacing: 0.05em;">총학생회 답변</p>
           <p style="color: #1a1a1a; font-size: 15px; margin: 0; white-space: pre-wrap;">{reply_text}</p>
         </div>
         <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">추가 문의사항이 있으시면 dsng3419@korea.ac.kr로 연락주세요.</p>
       </div>
       <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
-        <p style="color: #999; font-size: 12px; margin: 0;">© 2026 고려대학교 세종캠퍼스 제38대 총학생회 비범</p>
+        <p style="color: #999; font-size: 12px; margin: 0;">© 2027 고려대학교 세종캠퍼스 제39대 총학생회 FLOW</p>
       </div>
     </div>
     """
     return send_email(inquiry['email'], subject, html)
-
-
-# ============================================
-# 버스 예약 이메일 함수
-# ============================================
-
-def _bus_trip_rows(booking):
-    """버스 예약 이메일 공통 정보 테이블 행 HTML 생성"""
-    trip = booking.get('trip') or {}
-    direction_info = get_bus_direction_info(trip.get('direction'))
-    trip_date = trip.get('trip_date', '')
-    stop_name = booking.get('stop_name')
-    stop_row = f"""
-          <tr><td style="padding: 12px 16px; font-weight: 700; color: #444; border-bottom: 1px solid #eee;">{direction_info.get('stop_label', '정류장')}</td><td style="padding: 12px 16px; color: #1a1a1a; border-bottom: 1px solid #eee;">{stop_name}</td></tr>""" if stop_name else ''
-    return f"""
-          <tr><td style="padding: 12px 16px; font-weight: 700; color: #444; width: 120px; border-bottom: 1px solid #eee;">노선</td><td style="padding: 12px 16px; color: #1a1a1a; border-bottom: 1px solid #eee;"><strong>{direction_info['label']}</strong></td></tr>
-          <tr><td style="padding: 12px 16px; font-weight: 700; color: #444; border-bottom: 1px solid #eee;">날짜</td><td style="padding: 12px 16px; color: #1a1a1a; border-bottom: 1px solid #eee;"><strong>{trip_date}</strong></td></tr>
-          <tr><td style="padding: 12px 16px; font-weight: 700; color: #444; border-bottom: 1px solid #eee;">출발 시각</td><td style="padding: 12px 16px; color: #1a1a1a; border-bottom: 1px solid #eee;">{get_stop_departure_time(direction_info, stop_name)}</td></tr>{stop_row}
-          <tr><td style="padding: 12px 16px; font-weight: 700; color: #444; border-bottom: 1px solid #eee;">탑승자</td><td style="padding: 12px 16px; color: #1a1a1a; border-bottom: 1px solid #eee;">{booking.get('passenger_name', '')}</td></tr>
-          <tr><td style="padding: 12px 16px; font-weight: 700; color: #444; border-bottom: 1px solid #eee;">좌석 수</td><td style="padding: 12px 16px; color: #1a1a1a; border-bottom: 1px solid #eee;">{booking.get('seat_count', 1)}석</td></tr>
-          <tr><td style="padding: 12px 16px; font-weight: 700; color: #444;">결제 금액</td><td style="padding: 12px 16px; color: #1a1a1a;"><strong>{booking.get('amount', 0):,}원</strong></td></tr>
-    """
-
-
-def send_bus_booking_admin_notification_email(booking):
-    """새 버스 예약 알림 이메일 (관리자에게)"""
-    admin_emails = db_helper.get_admin_notification_email_addresses()
-    if not admin_emails:
-        return False
-    subject = f'[총학생회] 새로운 버스 예약 - {booking.get("passenger_name", "")}'
-    html = f"""
-    <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #1a1a1a; padding: 32px 40px;">
-        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">관리자 알림</h1>
-        <p style="color: rgba(255,255,255,0.7); margin: 8px 0 0 0; font-size: 14px;">새로운 버스 예약이 접수되었습니다</p>
-      </div>
-      <div style="background: white; padding: 40px;">
-        <table style="width: 100%; border-collapse: collapse; background: #f9f9f9; border-radius: 8px; overflow: hidden;">
-          {_bus_trip_rows(booking)}
-          <tr><td style="padding: 12px 16px; font-weight: 700; color: #444; border-top: 1px solid #eee;">연락처</td><td style="padding: 12px 16px; color: #1a1a1a; border-top: 1px solid #eee;">{booking.get('passenger_phone', '')}</td></tr>
-          <tr><td style="padding: 12px 16px; font-weight: 700; color: #444;">입금자명</td><td style="padding: 12px 16px; color: #1a1a1a;">{booking.get('depositor_name', '')}</td></tr>
-        </table>
-        <div style="margin-top: 24px; padding: 16px; background: #fef3c7; border-radius: 8px;">
-          <p style="margin: 0; color: #92400e; font-size: 14px; font-weight: 600;">입금 확인 전입니다. 관리자 페이지에서 예약 및 입금 현황을 확인하세요.</p>
-        </div>
-      </div>
-      <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
-        <p style="color: #999; font-size: 12px; margin: 0;">© 2026 고려대학교 세종캠퍼스 제38대 총학생회 비범</p>
-      </div>
-    </div>
-    """
-    result = True
-    for email in admin_emails:
-        if not send_email(email, subject, html):
-            result = False
-    return result
-
-
-def send_bus_payment_confirmed_email(booking):
-    """입금 확인 완료 이메일 (신청자에게)"""
-    subject = '[총학생회] 버스 예약 입금이 확인되었습니다'
-    html = f"""
-    <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #1A7F37; padding: 32px 40px;">
-        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제38대 총학생회 비범</h1>
-        <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">입금 확인 안내</p>
-      </div>
-      <div style="background: white; padding: 40px;">
-        <div style="display: inline-block; padding: 8px 20px; background: #d4edda; border-radius: 20px; margin-bottom: 20px;">
-          <span style="color: #155724; font-weight: 700; font-size: 15px;">✓ 입금 확인 완료</span>
-        </div>
-        <h2 style="color: #1a1a1a; font-size: 20px; margin: 0 0 8px 0;">입금이 확인되었습니다!</h2>
-        <p style="color: #555; font-size: 15px; margin: 0 0 32px 0;">버스 운행 인원이 모두 확정되면 운행 확정 안내 메일을 다시 보내드립니다.</p>
-        <table style="width: 100%; border-collapse: collapse; background: #f9f9f9; border-radius: 8px; overflow: hidden;">
-          {_bus_trip_rows(booking)}
-        </table>
-        <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">문의사항은 dsng3419@korea.ac.kr로 연락주세요.</p>
-      </div>
-      <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
-        <p style="color: #999; font-size: 12px; margin: 0;">© 2026 고려대학교 세종캠퍼스 제38대 총학생회 비범</p>
-      </div>
-    </div>
-    """
-    return send_email(booking['passenger_email'], subject, html)
-
-
-def send_bus_trip_confirmed_email(booking):
-    """버스 운행 확정 이메일 (신청자에게) — 실제 승차권처럼 일시·경유지·정류장이 잘 보이도록 구성"""
-    trip = booking.get('trip') or {}
-    direction = trip.get('direction')
-    direction_info = get_bus_direction_info(direction)
-    route = direction_info.get('route', [])
-    origin = route[0]['name'] if route else direction_info['label']
-    destination = route[-1]['name'] if route else ''
-    trip_date = trip.get('trip_date', '')
-    raw_stop_name = booking.get('stop_name')
-    stop_name = raw_stop_name or '추후 안내 (문의 바랍니다)'
-    departure_time = get_stop_departure_time(direction_info, raw_stop_name)
-    passenger_name = booking.get('passenger_name', '')
-    student_id = booking.get('student_id')
-    order_number = booking.get('order_number', '')
-
-    route_rows = ''.join(
-        f"""
-              <tr>
-                <td style="padding:8px 0;font-size:13px;color:{'#961A32' if stop['name'] == booking.get('stop_name') else '#555'};font-weight:{'800' if stop['name'] == booking.get('stop_name') else '600'};">{stop['time']}</td>
-                <td style="padding:8px 0 8px 12px;font-size:13px;color:{'#961A32' if stop['name'] == booking.get('stop_name') else '#555'};font-weight:{'800' if stop['name'] == booking.get('stop_name') else '600'};">{stop['name']}{' ✓ 탑승/하차' if stop['name'] == booking.get('stop_name') else ''} <span style="color:#aaa;font-weight:500;">({stop['note']})</span></td>
-              </tr>"""
-        for stop in route
-    )
-
-    subject = f'[총학생회] 🚌 버스 승차권 — {trip_date} {origin} → {destination}'
-    html = f"""
-    <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #eef1f5; padding: 28px 16px;">
-      <div style="text-align: center; margin-bottom: 20px;">
-        <div style="font-size: 16px; font-weight: 800; color: #1a1a1a;">고려대학교 세종캠퍼스 제38대 총학생회 비범</div>
-        <div style="font-size: 13px; color: #888; margin-top: 4px;">버스 운행이 확정되었습니다 — 아래는 탑승자님의 승차권입니다</div>
-      </div>
-
-      <!-- 승차권 -->
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.1);">
-        <tr>
-          <td style="background: linear-gradient(135deg, #961A32 0%, #6e1424 100%); padding: 22px 28px 26px;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-              <tr>
-                <td style="color: rgba(255,255,255,0.85); font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;">BOARDING PASS · 탑승권</td>
-                <td style="text-align: right; color: rgba(255,255,255,0.85); font-size: 18px;">🚌</td>
-              </tr>
-            </table>
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top: 16px;">
-              <tr>
-                <td style="color: white; font-size: 26px; font-weight: 800;">{origin}</td>
-                <td style="width: 56px; text-align: center; color: rgba(255,255,255,0.65); font-size: 20px;">→</td>
-                <td style="color: white; font-size: 26px; font-weight: 800; text-align: right;">{destination}</td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding: 0 28px;">
-            <div style="border-top: 2px dashed #e0e0e0;"></div>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding: 22px 28px 4px;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-              <tr>
-                <td width="50%" style="padding: 8px 0; vertical-align: top;">
-                  <div style="font-size: 11px; color: #999; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">날짜</div>
-                  <div style="font-size: 18px; color: #1a1a1a; font-weight: 800; margin-top: 3px;">{trip_date}</div>
-                </td>
-                <td width="50%" style="padding: 8px 0; vertical-align: top;">
-                  <div style="font-size: 11px; color: #999; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">출발 시각</div>
-                  <div style="font-size: 18px; color: #1a1a1a; font-weight: 800; margin-top: 3px;">{departure_time}</div>
-                </td>
-              </tr>
-              <tr>
-                <td colspan="2" style="padding: 8px 0;">
-                  <div style="font-size: 11px; color: #999; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">{direction_info.get('stop_label', '정류장')}</div>
-                  <div style="font-size: 16px; color: #1a1a1a; font-weight: 700; margin-top: 3px;">{stop_name}</div>
-                </td>
-              </tr>
-              <tr>
-                <td width="50%" style="padding: 8px 0;">
-                  <div style="font-size: 11px; color: #999; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">탑승자</div>
-                  <div style="font-size: 16px; color: #1a1a1a; font-weight: 700; margin-top: 3px;">{passenger_name}{f' ({student_id})' if student_id else ''}</div>
-                </td>
-                <td width="50%" style="padding: 8px 0;">
-                  <div style="font-size: 11px; color: #999; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">좌석</div>
-                  <div style="font-size: 16px; color: #1a1a1a; font-weight: 700; margin-top: 3px;">{booking.get('seat_count', 1)}석</div>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding: 4px 28px 0;">
-            <div style="border-top: 2px dashed #e0e0e0;"></div>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding: 18px 28px 24px; text-align: center;">
-            <div style="font-size: 10px; color: #999; font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 6px;">TICKET NO.</div>
-            <div style="font-size: 16px; color: #1a1a1a; font-weight: 800; letter-spacing: 0.12em; font-family: 'Courier New', monospace;">{order_number}</div>
-          </td>
-        </tr>
-      </table>
-
-      <div style="margin-top: 14px; background: white; border-radius: 14px; padding: 18px 22px;">
-        <div style="font-size: 11px; color: #999; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;">전체 경유 시간표</div>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-          {route_rows}
-        </table>
-        <p style="margin: 12px 0 0 0; font-size: 12px; color: #999; line-height: 1.7;">{direction_info.get('route_note', '').replace(chr(10), '<br>')}</p>
-      </div>
-
-      <div style="margin-top: 14px; background: white; border-radius: 14px; padding: 18px 22px;">
-        <p style="margin: 0; font-size: 13px; color: #555; line-height: 1.9;">
-          ✓ 표시된 탑승/하차 정류장의 출발 시각 <strong>10분 전까지</strong> 도착해주세요.<br>
-          ✓ 이 메일이 곧 승차권입니다. 캡처하거나 보관해두세요.<br>
-          ✓ 문의 : dsng3419@korea.ac.kr / 010-6598-6414
-        </p>
-      </div>
-
-      <div style="text-align: center; padding: 16px 0 0;">
-        <p style="color: #aaa; font-size: 11px; margin: 0;">© 2026 고려대학교 세종캠퍼스 제38대 총학생회 비범</p>
-      </div>
-    </div>
-    """
-    return send_email(booking['passenger_email'], subject, html)
-
-
-def send_bus_trip_cancelled_email(booking, reason=None):
-    """버스 운행 취소 이메일 (신청자에게, 관리자가 회차 전체를 취소한 경우)"""
-    subject = '[총학생회] 예약하신 버스 운행이 취소되었습니다'
-    reason_html = ''
-    if reason:
-        reason_html = f"""
-        <div style="margin-top: 24px; padding: 16px 20px; background: #fff3cd; border-left: 4px solid #92400e; border-radius: 6px;">
-          <p style="margin: 0 0 4px 0; font-weight: 700; color: #92400e; font-size: 14px;">취소 사유</p>
-          <p style="margin: 0; color: #555; font-size: 14px; line-height: 1.6;">{reason}</p>
-        </div>"""
-    html = f"""
-    <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #961A32; padding: 32px 40px;">
-        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제38대 총학생회 비범</h1>
-        <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">버스 운행 취소 안내</p>
-      </div>
-      <div style="background: white; padding: 40px;">
-        <div style="display: inline-block; padding: 8px 20px; background: #fee2e2; border-radius: 20px; margin-bottom: 20px;">
-          <span style="color: #991b1b; font-weight: 700; font-size: 15px;">✕ 운행 취소</span>
-        </div>
-        <h2 style="color: #1a1a1a; font-size: 20px; margin: 0 0 8px 0;">버스 운행이 취소되었습니다</h2>
-        <p style="color: #555; font-size: 15px; margin: 0 0 32px 0;">입금하신 금액은 환불 절차가 진행됩니다. 문의사항이 있으시면 연락주세요.</p>
-        <table style="width: 100%; border-collapse: collapse; background: #f9f9f9; border-radius: 8px; overflow: hidden;">
-          {_bus_trip_rows(booking)}
-        </table>
-        {reason_html}
-        <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">문의사항은 dsng3419@korea.ac.kr 또는 010-6598-6414로 연락주세요.</p>
-      </div>
-      <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
-        <p style="color: #999; font-size: 12px; margin: 0;">© 2026 고려대학교 세종캠퍼스 제38대 총학생회 비범</p>
-      </div>
-    </div>
-    """
-    return send_email(booking['passenger_email'], subject, html)
-
-
-def send_bus_booking_cancelled_email(booking, reason=None):
-    """개별 버스 예약 취소 확인 이메일 (신청자에게)"""
-    subject = '[총학생회] 버스 예약 취소 확인'
-    reason_html = ''
-    if reason:
-        reason_html = f"""
-        <div style="margin-top: 24px; padding: 16px 20px; background: #fff3cd; border-left: 4px solid #92400e; border-radius: 6px;">
-          <p style="margin: 0 0 4px 0; font-weight: 700; color: #92400e; font-size: 14px;">취소 사유</p>
-          <p style="margin: 0; color: #555; font-size: 14px; line-height: 1.6;">{reason}</p>
-        </div>"""
-    html = f"""
-    <div style="font-family: 'Apple SD Gothic Neo', '맑은 고딕', sans-serif; max-width: 600px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; overflow: hidden;">
-      <div style="background: #444; padding: 32px 40px;">
-        <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700;">고려대학교 세종캠퍼스 제38대 총학생회 비범</h1>
-        <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0 0; font-size: 14px;">버스 예약 취소 확인</p>
-      </div>
-      <div style="background: white; padding: 40px;">
-        <div style="display: inline-block; padding: 8px 20px; background: #f3f4f6; border-radius: 20px; margin-bottom: 20px;">
-          <span style="color: #374151; font-weight: 700; font-size: 15px;">✓ 취소 완료</span>
-        </div>
-        <h2 style="color: #1a1a1a; font-size: 20px; margin: 0 0 8px 0;">버스 예약이 취소되었습니다</h2>
-        <table style="width: 100%; border-collapse: collapse; background: #f9f9f9; border-radius: 8px; overflow: hidden;">
-          {_bus_trip_rows(booking)}
-        </table>
-        {reason_html}
-        <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">이미 입금하신 경우 환불 절차는 별도로 안내드립니다. 문의: dsng3419@korea.ac.kr</p>
-      </div>
-      <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
-        <p style="color: #999; font-size: 12px; margin: 0;">© 2026 고려대학교 세종캠퍼스 제38대 총학생회 비범</p>
-      </div>
-    </div>
-    """
-    return send_email(booking['passenger_email'], subject, html)
 
 
 # ============================================
@@ -1234,9 +708,9 @@ def check_maintenance_mode():
     모든 요청 전에 유지보수 모드 확인
     관리자 경로(/admin/)와 정적 파일은 제외
     """
-    # 관리자, 정적 파일, API, 셔틀버스 CSV는 유지보수 모드에서도 접근 가능
+    # 관리자, 정적 파일, API는 유지보수 모드에서도 접근 가능
     if (request.path.startswith('/admin') or request.path.startswith('/static')
-            or request.path.startswith('/api/') or request.path.startswith('/schedules/')):
+            or request.path.startswith('/api/')):
         return None
 
     # 유지보수 페이지 자체는 항상 접근 가능
@@ -1467,13 +941,6 @@ def regulation_pdf(filename):
     regulations_dir = os.path.join(app.config['UPLOAD_FOLDER'], 'regulations')
     return send_from_directory(regulations_dir, filename)
 
-@app.route('/programs')
-def programs():
-    if not is_page_open('programs') and not current_user.is_authenticated:
-        return page_closed_response('programs')
-    programs_list = db_helper.get_all_programs(is_active=True)
-    return render_template('programs.html', programs=programs_list)
-
 @app.route('/archive')
 def archive():
     if not is_page_open('archive') and not current_user.is_authenticated:
@@ -1679,372 +1146,6 @@ def api_meeting_room_availability():
 
 
 # ============================================
-# 버스 예약 (세종 ↔ 서울)
-# ============================================
-
-def get_bus_trip_remaining_seats(trip):
-    """회차의 남은 좌석 수 계산"""
-    reserved = db_helper.get_reserved_seat_count(trip['id'])
-    return max(0, (trip.get('capacity') or 0) - reserved)
-
-
-def annotate_bus_trips_remaining_seats(trips):
-    """여러 회차의 남은 좌석 수를 일괄 조회 1회로 계산해 각 trip에 채워 넣는다 (N+1 방지)."""
-    reserved_counts = db_helper.get_reserved_seat_counts_by_trip_ids([t['id'] for t in trips])
-    for t in trips:
-        reserved = reserved_counts.get(t['id'], 0)
-        t['remaining_seats'] = max(0, (t.get('capacity') or 0) - reserved)
-    return trips
-
-
-def build_bus_calendar(year, month, today, available_dates_set, selected_date_str):
-    """버스 예약 달력 그리드 생성 (월요일 시작). 주 단위 리스트를 반환한다."""
-    cal = calendar_module.Calendar(firstweekday=0)
-    weeks = []
-    for week in cal.monthdatescalendar(year, month):
-        week_cells = []
-        for d in week:
-            d_str = d.strftime('%Y-%m-%d')
-            week_cells.append({
-                'day': d.day,
-                'date_str': d_str,
-                'in_month': d.month == month,
-                'is_past': d < today,
-                'is_today': d == today,
-                'has_trips': d_str in available_dates_set,
-                'is_selected': d_str == selected_date_str,
-                'schedule_info': BUS_RESERVATION_SCHEDULE_BY_DATE.get(d_str),
-            })
-        weeks.append(week_cells)
-    return weeks
-
-
-@app.route('/bus')
-def bus():
-    if not is_bus_booking_open() and not current_user.is_authenticated:
-        return render_template('bus_not_open.html')
-
-    today = date.today()
-    today_str = today.strftime('%Y-%m-%d')
-
-    all_trips = db_helper.get_upcoming_bus_trips(today_str)
-
-    # 회차가 존재하는 날짜 목록 (오름차순, 중복 제거)
-    available_dates = sorted({t['trip_date'] for t in all_trips})
-    available_dates_set = set(available_dates)
-
-    # 예약 가능한 날짜가 아니면 선택 안 함(=달력만 표시)
-    selected_date_str = request.args.get('date', '')
-    if selected_date_str not in available_dates_set:
-        selected_date_str = None
-
-    # 조회할 달 (YYYY-MM). 값이 없거나 잘못되면 오늘이 속한 달로 대체.
-    month_param = request.args.get('month', '')
-    try:
-        cal_year, cal_month = (int(p) for p in month_param.split('-'))
-        calendar_anchor = date(cal_year, cal_month, 1)
-    except (ValueError, TypeError):
-        # month 파라미터가 없는 첫 방문이라면, 예약 가능한 날짜 중 가장 이른 날짜가
-        # 속한 달을 기본으로 보여준다 (당장 이번 달에 열린 회차가 없어도 바로 보이도록).
-        if not month_param and available_dates:
-            calendar_anchor = datetime.strptime(available_dates[0], '%Y-%m-%d').date().replace(day=1)
-        else:
-            calendar_anchor = date(today.year, today.month, 1)
-        cal_year, cal_month = calendar_anchor.year, calendar_anchor.month
-
-    calendar_weeks = build_bus_calendar(cal_year, cal_month, today, available_dates_set, selected_date_str)
-    prev_month_date = (calendar_anchor - timedelta(days=1)).replace(day=1)
-    next_month_date = (calendar_anchor.replace(day=28) + timedelta(days=4)).replace(day=1)
-    can_go_prev_month = calendar_anchor > date(today.year, today.month, 1)
-
-    trips_today = []
-    if selected_date_str:
-        trips_today = [t for t in all_trips if t['trip_date'] == selected_date_str]
-        annotate_bus_trips_remaining_seats(trips_today)
-        for t in trips_today:
-            t['direction_info'] = get_bus_direction_info(t['direction'])
-            t['booking_closed'] = is_bus_trip_locked(t)
-        # 방향 순서 고정 (오전 서울→세종, 오후 세종→서울)
-        trips_today.sort(key=lambda t: 0 if t['direction'] == 'seoul_to_sejong' else 1)
-
-    return render_template('bus.html',
-                           today=today,
-                           available_dates=available_dates,
-                           selected_date_str=selected_date_str,
-                           trips_today=trips_today,
-                           bus_directions=BUS_DIRECTIONS,
-                           calendar_weeks=calendar_weeks,
-                           calendar_year=cal_year,
-                           calendar_month=cal_month,
-                           current_month_str=calendar_anchor.strftime('%Y-%m'),
-                           prev_month_str=prev_month_date.strftime('%Y-%m'),
-                           next_month_str=next_month_date.strftime('%Y-%m'),
-                           can_go_prev_month=can_go_prev_month,
-                           bus_schedule_groups=BUS_RESERVATION_SCHEDULE_GROUPS,
-                           selected_date_schedule_info=BUS_RESERVATION_SCHEDULE_BY_DATE.get(selected_date_str))
-
-
-@app.route('/bus/book', methods=['POST'])
-def bus_book():
-    if not is_bus_booking_open() and not current_user.is_authenticated:
-        flash('버스 예약 페이지는 아직 오픈되지 않았습니다.', 'error')
-        return redirect(url_for('bus'))
-
-    trip_id = request.form.get('trip_id', type=int)
-    passenger_name = request.form.get('passenger_name', '').strip()
-    passenger_phone = request.form.get('passenger_phone', '').strip()
-    passenger_email = request.form.get('passenger_email', '').strip()
-    student_id = request.form.get('student_id', '').strip()
-    depositor_name = request.form.get('depositor_name', '').strip()
-    stop_name = request.form.get('stop_name', '').strip()
-    refund_bank_name = request.form.get('refund_bank_name', '').strip()
-    refund_account_number = request.form.get('refund_account_number', '').strip()
-    refund_account_holder = request.form.get('refund_account_holder', '').strip()
-    seat_count = 1  # 1인당 1좌석으로 고정 (여러 좌석이 필요하면 각자 따로 예약)
-    booking_password = request.form.get('booking_password', '').strip()
-
-    if not all([trip_id, passenger_name, passenger_phone, passenger_email, student_id, depositor_name, stop_name,
-                refund_bank_name, refund_account_number, refund_account_holder, booking_password]):
-        flash('필수 항목을 모두 입력해주세요. (학번, 탑승/하차 정류장, 환불 계좌 포함)', 'error')
-        return redirect(url_for('bus'))
-
-    trip = db_helper.get_bus_trip_by_id(trip_id)
-    if not trip or trip['status'] == 'cancelled':
-        flash('선택하신 버스 회차를 찾을 수 없습니다.', 'error')
-        return redirect(url_for('bus'))
-
-    if trip['trip_date'] < date.today().strftime('%Y-%m-%d'):
-        flash('지난 날짜의 버스는 예약할 수 없습니다.', 'error')
-        return redirect(url_for('bus', date=trip['trip_date'], month=trip['trip_date'][:7]))
-
-    if is_bus_trip_locked(trip):
-        if trip.get('booking_override') == 'closed':
-            flash('관리자가 이 회차의 예약을 잠갔습니다. 잠시 후 다시 시도해주세요.', 'error')
-        else:
-            flash(f'탑승 {BUS_BOOKING_CUTOFF_DAYS}일 전이 지나 이 회차는 예약이 마감되었습니다.', 'error')
-        return redirect(url_for('bus', date=trip['trip_date'], month=trip['trip_date'][:7]))
-
-    direction_info = get_bus_direction_info(trip['direction'])
-    if stop_name not in direction_info.get('selectable_stops', []):
-        flash('올바른 탑승/하차 정류장을 선택해주세요.', 'error')
-        return redirect(url_for('bus', date=trip['trip_date'], month=trip['trip_date'][:7]))
-
-    remaining = get_bus_trip_remaining_seats(trip)
-    if seat_count > remaining:
-        flash(f'남은 좌석이 {remaining}석 뿐입니다. 좌석 수를 줄여주세요.', 'error')
-        return redirect(url_for('bus', date=trip['trip_date'], month=trip['trip_date'][:7]))
-
-    amount = (trip.get('price') or 0) * seat_count
-    order_number = generate_bus_order_number()
-
-    data = {
-        'trip_id': trip_id,
-        'passenger_name': passenger_name,
-        'passenger_phone': passenger_phone,
-        'passenger_email': passenger_email,
-        'student_id': student_id or None,
-        'depositor_name': depositor_name,
-        'stop_name': stop_name,
-        'refund_bank_name': refund_bank_name or None,
-        'refund_account_number': refund_account_number or None,
-        'refund_account_holder': refund_account_holder or None,
-        'seat_count': seat_count,
-        'amount': amount,
-        'order_number': order_number,
-        'payment_status': 'pending',
-        'booking_status': 'reserved',
-        'booking_password_hash': generate_password_hash(booking_password),
-    }
-    booking = db_helper.create_bus_booking(data)
-
-    if not booking:
-        flash('예약 처리 중 오류가 발생했습니다. 다시 시도해주세요.', 'error')
-        return redirect(url_for('bus', date=trip['trip_date'], month=trip['trip_date'][:7]))
-
-    # PayAction 주문 등록 (설정되어 있지 않으면 조용히 생략됨)
-    auto_cancel_at = datetime.now() + timedelta(hours=24)
-    payaction_create_order(
-        order_number=order_number,
-        amount=amount,
-        orderer_name=passenger_name,
-        orderer_phone=passenger_phone,
-        orderer_email=passenger_email,
-        billing_name=depositor_name,
-        auto_cancel_at=auto_cancel_at,
-    )
-
-    email_booking = {**booking, 'trip': trip}
-    threading.Thread(target=send_bus_booking_admin_notification_email, args=(email_booking,), daemon=True).start()
-
-    flash('예약이 접수되었습니다. 안내드린 계좌로 입금해주세요.', 'success')
-    return redirect(url_for('bus_payment', order_number=order_number))
-
-
-@app.route('/bus/payment/<order_number>')
-def bus_payment(order_number):
-    booking = db_helper.get_bus_booking_by_order_number(order_number)
-    if not booking:
-        flash('예약 정보를 찾을 수 없습니다.', 'error')
-        return redirect(url_for('bus'))
-
-    return render_template('bus_payment.html',
-                           booking=booking,
-                           direction_info=get_bus_direction_info(booking['trip']['direction']) if booking.get('trip') else None,
-                           bank_name=app.config.get('BUS_BANK_NAME'),
-                           bank_account=app.config.get('BUS_BANK_ACCOUNT_NUMBER'),
-                           bank_holder=app.config.get('BUS_BANK_ACCOUNT_HOLDER'))
-
-
-@app.route('/bus/cancel', methods=['GET', 'POST'])
-def bus_cancel():
-    """사용자 버스 예약 취소 페이지"""
-    bookings = None
-    searched_email = None
-
-    if request.method == 'POST':
-        action = request.form.get('action', '')
-
-        if action == 'lookup':
-            email = request.form.get('email', '').strip().lower()
-            if not email:
-                flash('이메일을 입력해주세요.', 'error')
-            else:
-                searched_email = email
-                bookings = db_helper.get_bus_bookings_by_email(email)
-                if not bookings:
-                    flash('해당 이메일로 등록된 예약이 없습니다.', 'info')
-
-        elif action == 'cancel':
-            booking_id = request.form.get('booking_id', type=int)
-            password = request.form.get('booking_password', '').strip()
-            email = request.form.get('email', '').strip().lower()
-
-            booking = db_helper.get_bus_booking_by_id(booking_id) if booking_id else None
-            if not booking:
-                flash('예약을 찾을 수 없습니다. 문의해주세요.', 'error')
-            elif booking.get('passenger_email', '').lower() != email:
-                flash('이메일이 일치하지 않습니다. 문의해주세요.', 'error')
-            elif not booking.get('booking_password_hash') or not check_password_hash(booking['booking_password_hash'], password):
-                flash('비밀번호가 올바르지 않습니다. 다시 시도하거나 문의해주세요.', 'error')
-            else:
-                update_data = {'booking_status': 'cancelled'}
-                if booking['payment_status'] == 'pending':
-                    update_data['payment_status'] = 'cancelled'
-                updated = db_helper.update_bus_booking(booking_id, update_data)
-                if updated:
-                    if booking['payment_status'] == 'paid':
-                        threading.Thread(target=payaction_cancel_order, args=(booking['order_number'],), daemon=True).start()
-                    b_snap = {**booking, **update_data}
-                    threading.Thread(target=send_bus_booking_cancelled_email, args=(b_snap,), daemon=True).start()
-                    flash('버스 예약이 취소되었습니다. 취소 확인 이메일이 곧 발송됩니다.', 'success')
-                    return redirect(url_for('bus_cancel'))
-                else:
-                    flash('취소 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.', 'error')
-
-    return render_template('bus_cancel.html', bookings=bookings, searched_email=searched_email,
-                           bus_directions=BUS_DIRECTIONS)
-
-
-def mark_bus_booking_paid(booking, source='webhook'):
-    """버스 예약을 입금완료로 변경하고 안내 메일을 정확히 한 번만 발송한다.
-
-    조건부(원자적) UPDATE를 사용해, 웹훅이 중복 수신되거나 관리자 수동확인과
-    웹훅이 거의 동시에 들어와도 실제로 상태를 'pending -> paid'로 바꾼
-    호출 하나만 이메일을 보내도록 보장한다. 반환값은 처리 성공 여부.
-    """
-    if booking['booking_status'] == 'cancelled':
-        print(f'[버스 입금확인] 처리 생략 (취소된 예약) — booking_id={booking["id"]}, source={source}')
-        return False
-
-    updated = db_helper.mark_bus_booking_paid_if_pending(booking['id'])
-    if not updated:
-        print(f'[버스 입금확인] 처리 생략 (이미 처리됨) — booking_id={booking["id"]}, source={source}')
-        return False
-
-    email_booking = {**booking, 'payment_status': 'paid'}
-    threading.Thread(target=send_bus_payment_confirmed_email, args=(email_booking,), daemon=True).start()
-    print(f'[버스 입금확인] 처리 완료 — booking_id={booking["id"]}, order_number={booking.get("order_number")}, source={source}')
-
-    # 입금 확인 시점에 이미 해당 회차의 운행이 확정되어 있었다면(=늦게 입금된 경우),
-    # 별도로 관리자가 운행확정 버튼을 다시 누르지 않아도 곧바로 운행확정(승차권) 메일도 발송한다.
-    trip = booking.get('trip')
-    if trip and trip.get('status') == 'confirmed' and booking['booking_status'] == 'reserved':
-        if db_helper.mark_bus_booking_confirmed_if_reserved(booking['id']):
-            ticket_email_booking = {**booking, 'payment_status': 'paid', 'booking_status': 'confirmed'}
-            threading.Thread(target=send_bus_trip_confirmed_email, args=(ticket_email_booking,), daemon=True).start()
-            print(f'[버스 입금확인] 이미 운행확정된 회차라 승차권 메일도 함께 발송 — booking_id={booking["id"]}')
-
-    return True
-
-
-@app.route('/api/payaction/webhook', methods=['POST'])
-def api_payaction_webhook():
-    """PayAction 웹훅 수신.
-
-    PayAction은 연동 방식에 따라 서로 다른 두 가지 payload를 같은 웹훅 URL로 보낼 수 있다.
-    1) 입금 자동확인(주문 매칭) 웹훅: {"order_number", "order_status": "매칭완료", ...}
-    2) 입출금 데이터수신 웹훅: {"transaction_type": "deposited", "transaction_name", "amount", ...} (주문번호 없음)
-    실제로 어느 쪽이 오는지 대시보드 설정에 따라 달라질 수 있으므로 둘 다 처리한다.
-    """
-    raw_body = request.get_data(as_text=True)
-    received_webhook_key = request.headers.get('x-webhook-key') or ''
-    received_mall_id = request.headers.get('x-mall-id') or ''
-    print(f'[PayAction Webhook] 수신 — headers: x-mall-id={received_mall_id!r}, '
-          f'x-webhook-key(received)={received_webhook_key!r}, '
-          f'x-trace-id={request.headers.get("x-trace-id")!r} / body: {raw_body}')
-
-    webhook_key = (app.config.get('PAYACTION_WEBHOOK_KEY') or '').strip()
-    mall_id = (app.config.get('PAYACTION_MALL_ID') or '').strip()
-
-    if webhook_key:
-        if received_webhook_key.strip() != webhook_key:
-            print(f'[PayAction Webhook] 거부됨 — x-webhook-key가 PAYACTION_WEBHOOK_KEY 설정값과 일치하지 않습니다. '
-                  f'(수신값={received_webhook_key!r}) 대시보드 > API 의 웹훅키와 .env의 PAYACTION_WEBHOOK_KEY를 다시 대조해보세요.')
-            return jsonify({'status': 'error', 'message': 'invalid webhook key'}), 401
-        if mall_id and received_mall_id.strip() != mall_id:
-            print(f'[PayAction Webhook] 거부됨 — x-mall-id가 PAYACTION_MALL_ID 설정값과 일치하지 않습니다. '
-                  f'(수신값={received_mall_id!r})')
-            return jsonify({'status': 'error', 'message': 'invalid mall id'}), 401
-
-    data = request.get_json(silent=True) or {}
-
-    # ── 방식 1: 입금 자동확인(주문 매칭) 웹훅 ──────────────────────────
-    order_number = data.get('order_number')
-    if order_number:
-        order_status = data.get('order_status')
-        booking = db_helper.get_bus_booking_by_order_number(order_number)
-        if not booking:
-            print(f'[PayAction Webhook] 알 수 없는 order_number: {order_number}')
-            return jsonify({'status': 'success'}), 200
-
-        if order_status == '매칭완료':
-            mark_bus_booking_paid(booking, source='payaction_order')
-        else:
-            print(f'[PayAction Webhook] 처리 생략 — order_number={order_number}, order_status={order_status!r}')
-        return jsonify({'status': 'success'}), 200
-
-    # ── 방식 2: 입출금 데이터수신 웹훅 (주문번호 없이 입금자명+금액으로 매칭) ──
-    transaction_type = data.get('transaction_type')
-    if transaction_type == 'deposited':
-        transaction_name = (data.get('transaction_name') or '').strip()
-        amount = data.get('amount')
-        candidates = db_helper.get_pending_bus_bookings_by_deposit(transaction_name, amount)
-        if len(candidates) == 1:
-            mark_bus_booking_paid(candidates[0], source='payaction_deposit')
-        elif len(candidates) == 0:
-            print(f'[PayAction Webhook] 입출금 이벤트 — 일치하는 대기중 예약 없음: '
-                  f'입금자명={transaction_name!r}, 금액={amount}')
-        else:
-            print(f'[PayAction Webhook] 입출금 이벤트 — 입금자명={transaction_name!r}, 금액={amount} 조건에 '
-                  f'예약이 {len(candidates)}건 있어 자동 매칭을 보류합니다. 관리자가 수동으로 확인해주세요. '
-                  f'booking_ids={[c["id"] for c in candidates]}')
-        return jsonify({'status': 'success'}), 200
-
-    print(f'[PayAction Webhook] 처리할 수 없는 payload 형식입니다: {data}')
-    return jsonify({'status': 'success'}), 200
-
-
-# ============================================
 # 관리자 인증
 # ============================================
 
@@ -2080,10 +1181,8 @@ def admin_dashboard():
         'schedules': db_helper.count_schedules(),
         'promises': db_helper.count_promises(),
         'minutes': db_helper.count_minutes(),
-        'programs': db_helper.count_active_programs(),
         'pending_bookings': db_helper.count_pending_bookings(),
-        'pending_inquiries': db_helper.count_pending_inquiries(),
-        'pending_bus_payments': db_helper.count_pending_bus_payments()
+        'pending_inquiries': db_helper.count_pending_inquiries()
     }
     maintenance_mode = is_maintenance_mode()
     return render_template('admin/dashboard.html', stats=stats, maintenance_mode=maintenance_mode)
@@ -2539,94 +1638,6 @@ def admin_regulation_delete(regulation_id):
     return redirect(url_for('admin_regulations'))
 
 # ============================================
-# 프로그램 관리
-# ============================================
-
-@app.route('/admin/programs')
-@login_required
-def admin_programs():
-    programs_list = db_helper.get_all_programs(is_active=None)
-    return render_template('admin/programs.html', programs=programs_list)
-
-@app.route('/admin/programs/add', methods=['GET', 'POST'])
-@login_required
-def admin_program_add():
-    if request.method == 'POST':
-        image_url = None
-        if 'image' in request.files:
-            file = request.files['image']
-            saved_path = save_file(file, 'programs')
-            if saved_path:
-                image_url = saved_path
-        if not image_url and request.form.get('image_url_text'):
-            image_url = request.form.get('image_url_text')
-
-        data = {
-            'title': request.form['title'],
-            'category': request.form.get('category'),
-            'description': request.form['description'],
-            'organizer': request.form.get('organizer'),
-            'target': request.form.get('target'),
-            'start_date': request.form.get('start_date') if request.form.get('start_date') else None,
-            'end_date': request.form.get('end_date') if request.form.get('end_date') else None,
-            'application_start': request.form.get('application_start') if request.form.get('application_start') else None,
-            'application_end': request.form.get('application_end') if request.form.get('application_end') else None,
-            'location': request.form.get('location'),
-            'link': request.form.get('link'),
-            'image_url': image_url,
-            'is_active': request.form.get('is_active') == 'on'
-        }
-        db_helper.create_program(data)
-        flash('프로그램이 추가되었습니다.', 'success')
-        return redirect(url_for('admin_programs'))
-    return render_template('admin/program_form.html')
-
-@app.route('/admin/programs/edit/<int:program_id>', methods=['GET', 'POST'])
-@login_required
-def admin_program_edit(program_id):
-    program = db_helper.get_program_by_id(program_id)
-    if not program:
-        flash('프로그램을 찾을 수 없습니다.', 'error')
-        return redirect(url_for('admin_programs'))
-
-    if request.method == 'POST':
-        image_url = program.get('image_url')
-        if 'image' in request.files:
-            file = request.files['image']
-            saved_path = save_file(file, 'programs')
-            if saved_path:
-                image_url = saved_path
-        if request.form.get('image_url_text'):
-            image_url = request.form.get('image_url_text')
-
-        data = {
-            'title': request.form['title'],
-            'category': request.form.get('category'),
-            'description': request.form['description'],
-            'organizer': request.form.get('organizer'),
-            'target': request.form.get('target'),
-            'start_date': request.form.get('start_date') if request.form.get('start_date') else None,
-            'end_date': request.form.get('end_date') if request.form.get('end_date') else None,
-            'application_start': request.form.get('application_start') if request.form.get('application_start') else None,
-            'application_end': request.form.get('application_end') if request.form.get('application_end') else None,
-            'location': request.form.get('location'),
-            'link': request.form.get('link'),
-            'image_url': image_url,
-            'is_active': request.form.get('is_active') == 'on'
-        }
-        db_helper.update_program(program_id, data)
-        flash('프로그램이 수정되었습니다.', 'success')
-        return redirect(url_for('admin_programs'))
-    return render_template('admin/program_form.html', program=program)
-
-@app.route('/admin/programs/delete/<int:program_id>', methods=['POST'])
-@login_required
-def admin_program_delete(program_id):
-    db_helper.delete_program(program_id)
-    flash('프로그램이 삭제되었습니다.', 'success')
-    return redirect(url_for('admin_programs'))
-
-# ============================================
 # 배너 관리
 # ============================================
 
@@ -2929,73 +1940,6 @@ def admin_archive_image_delete(archive_id, image_id):
     return redirect(url_for('admin_archive_edit', archive_id=archive_id))
 
 # ============================================
-# 히스토리 로그
-# ============================================
-
-@app.route('/admin/history')
-@login_required
-def admin_history():
-    history_logs = db_helper.get_all_history_logs()
-    return render_template('admin/history.html', history_logs=history_logs)
-
-@app.route('/admin/history/add', methods=['POST'])
-@login_required
-def admin_history_add():
-    worker_name = request.form.get('worker_name', '').strip()
-    work_content = request.form.get('work_content', '').strip()
-
-    if not worker_name or not work_content:
-        flash('작업자와 작업 내용을 모두 입력해주세요.', 'error')
-        return redirect(url_for('admin_history'))
-
-    data = {
-        'worker_name': worker_name,
-        'work_content': work_content,
-        'created_at': datetime.now().isoformat()
-    }
-    db_helper.create_history_log(data)
-    flash('히스토리 로그가 등록되었습니다.', 'success')
-    return redirect(url_for('admin_history'))
-
-@app.route('/admin/history/check/<int:log_id>', methods=['POST'])
-@login_required
-def admin_history_check(log_id):
-    if not current_user.is_super_admin:
-        flash('Super Admin만 확인 표시를 할 수 있습니다.', 'error')
-        return redirect(url_for('admin_history'))
-
-    history_log = db_helper.get_history_log_by_id(log_id)
-    if not history_log:
-        flash('히스토리 로그를 찾을 수 없습니다.', 'error')
-        return redirect(url_for('admin_history'))
-
-    is_checked = not bool(history_log.get('is_checked'))
-    data = {
-        'is_checked': is_checked,
-        'checked_by': current_user.name if is_checked else None,
-        'checked_at': datetime.now().isoformat() if is_checked else None
-    }
-    db_helper.update_history_log(log_id, data)
-    flash('확인 표시가 변경되었습니다.', 'success')
-    return redirect(url_for('admin_history'))
-
-@app.route('/admin/history/delete/<int:log_id>', methods=['POST'])
-@login_required
-def admin_history_delete(log_id):
-    if not current_user.is_super_admin:
-        flash('Super Admin만 히스토리를 삭제할 수 있습니다.', 'error')
-        return redirect(url_for('admin_history'))
-
-    history_log = db_helper.get_history_log_by_id(log_id)
-    if not history_log:
-        flash('히스토리 로그를 찾을 수 없습니다.', 'error')
-        return redirect(url_for('admin_history'))
-
-    db_helper.delete_history_log(log_id)
-    flash('히스토리 로그가 삭제되었습니다.', 'success')
-    return redirect(url_for('admin_history'))
-
-# ============================================
 # 회의실 대관 관리
 # ============================================
 
@@ -3217,7 +2161,7 @@ def admin_email_test():
             ok = send_email(
                 to_email,
                 '[총학생회] 이메일 발송 테스트',
-                '<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px;background:#f9f9f9;border-radius:12px;"><h2 style="color:#961A32;">이메일 발송 테스트 성공!</h2><p>회의실 대관 시스템의 이메일이 정상적으로 작동하고 있습니다.</p></div>'
+                '<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px;background:#f9f9f9;border-radius:12px;"><h2 style="color:#0a0a0a;">이메일 발송 테스트 성공!</h2><p>회의실 대관 시스템의 이메일이 정상적으로 작동하고 있습니다.</p></div>'
             )
             test_result = ('success', f'{to_email} 으로 테스트 이메일 발송 성공!') if ok else ('error', '발송 실패 — 서버 로그(터미널)를 확인하세요.')
 
@@ -3324,327 +2268,6 @@ def admin_inquiry_delete(inquiry_id):
 
 
 # ============================================
-# 버스 예약 관리 (관리자)
-# ============================================
-
-@app.route('/admin/bus')
-@login_required
-def admin_bus():
-    trips = db_helper.get_all_bus_trips(order_by='trip_date', ascending=False)
-    annotate_bus_trips_remaining_seats(trips)
-    for t in trips:
-        t['direction_info'] = get_bus_direction_info(t['direction'])
-        t['booking_locked'] = is_bus_trip_locked(t)
-
-    bookings = db_helper.get_all_bus_bookings()
-
-    return render_template('admin/bus.html',
-                           trips=trips,
-                           bookings=bookings,
-                           bus_directions=BUS_DIRECTIONS,
-                           payment_status_labels=BUS_PAYMENT_STATUS_LABELS,
-                           booking_status_labels=BUS_BOOKING_STATUS_LABELS,
-                           today=date.today(),
-                           is_bus_booking_open=is_bus_booking_open(),
-                           bus_booking_cutoff_days=BUS_BOOKING_CUTOFF_DAYS)
-
-
-@app.route('/admin/bus/toggle-open', methods=['POST'])
-@login_required
-def admin_bus_toggle_open():
-    """버스 예약 페이지 공개/비공개 전환"""
-    new_value = not is_bus_booking_open()
-    db_helper.set_setting(BUS_BOOKING_OPEN_SETTING_KEY, 'true' if new_value else 'false')
-    if new_value:
-        flash('버스 예약 페이지가 공개되었습니다. 이제 누구나 접속할 수 있습니다.', 'success')
-    else:
-        flash('버스 예약 페이지가 비공개로 전환되었습니다. 관리자로 로그인한 경우에만 접속할 수 있습니다.', 'success')
-    return redirect(url_for('admin_bus'))
-
-
-@app.route('/admin/bus/trips/create', methods=['POST'])
-@login_required
-def admin_bus_trip_create():
-    """버스 회차 등록. 날짜를 여러 개(쉼표/줄바꿈/공백 구분) 입력하고 노선을 복수 선택하면
-    각 날짜×노선 조합마다 회차를 한 번에 생성한다 (이미 있는 조합은 건너뜀)."""
-    raw_dates = request.form.get('trip_dates', '')
-    directions = [d for d in request.form.getlist('directions') if d in BUS_DIRECTIONS]
-    price = request.form.get('price', 0, type=int)
-    capacity = request.form.get('capacity', 0, type=int)
-    location = request.form.get('location', '').strip()
-    note = request.form.get('note', '').strip()
-
-    trip_dates = sorted(set(re.findall(r'\d{4}-\d{2}-\d{2}', raw_dates)))
-
-    if not trip_dates or not directions:
-        flash('날짜와 노선을 올바르게 입력/선택해주세요. (날짜는 YYYY-MM-DD 형식)', 'error')
-        return redirect(url_for('admin_bus'))
-
-    if price < 0 or capacity < 1:
-        flash('요금은 0 이상, 정원은 1석 이상이어야 합니다.', 'error')
-        return redirect(url_for('admin_bus'))
-
-    created, skipped = [], []
-    for trip_date in trip_dates:
-        for direction in directions:
-            existing = db_helper.get_bus_trip_by_date_direction(trip_date, direction)
-            if existing:
-                skipped.append(f'{trip_date} {BUS_DIRECTIONS[direction]["label"]}')
-                continue
-            data = {
-                'trip_date': trip_date,
-                'direction': direction,
-                'departure_time': BUS_DIRECTIONS[direction]['time'],
-                'price': price,
-                'capacity': capacity,
-                'status': 'open',
-                'location': location or None,
-                'note': note or None,
-            }
-            trip = db_helper.create_bus_trip(data)
-            if trip:
-                created.append(f'{trip_date} {BUS_DIRECTIONS[direction]["label"]}')
-
-    if created:
-        msg = f'{len(created)}개 회차가 등록되었습니다.'
-        if skipped:
-            msg += f' (이미 존재해 건너뛴 {len(skipped)}개 제외)'
-        flash(msg, 'success')
-    else:
-        flash('등록된 회차가 없습니다. 입력한 날짜·노선이 이미 모두 등록되어 있는지 확인해주세요.', 'error')
-    return redirect(url_for('admin_bus'))
-
-
-@app.route('/admin/bus/trips/<int:trip_id>/update', methods=['POST'])
-@login_required
-def admin_bus_trip_update(trip_id):
-    trip = db_helper.get_bus_trip_by_id(trip_id)
-    if not trip:
-        flash('버스 회차를 찾을 수 없습니다.', 'error')
-        return redirect(url_for('admin_bus'))
-
-    price = request.form.get('price', type=int)
-    capacity = request.form.get('capacity', type=int)
-    location = request.form.get('location', '').strip()
-    note = request.form.get('note', '').strip()
-
-    data = {}
-    if price is not None and price >= 0:
-        data['price'] = price
-    if capacity is not None and capacity >= 1:
-        data['capacity'] = capacity
-    data['location'] = location or None
-    data['note'] = note or None
-    # 출발 시각은 노선(direction)에 종속된 값이므로, 수정 시 현재 기준 시각으로 동기화한다.
-    # (과거에 다른 시각으로 생성된 회차를 새 기준 시각으로 맞추고 싶을 때도 "수정" 저장만 하면 됨)
-    data['departure_time'] = BUS_DIRECTIONS[trip['direction']]['time']
-
-    updated = db_helper.update_bus_trip(trip_id, data)
-    if updated:
-        flash('버스 회차 정보가 수정되었습니다.', 'success')
-    else:
-        flash('수정 중 오류가 발생했습니다.', 'error')
-    return redirect(url_for('admin_bus'))
-
-
-@app.route('/admin/bus/trips/<int:trip_id>/booking-override', methods=['POST'])
-@login_required
-def admin_bus_trip_booking_override(trip_id):
-    """회차별 예약 잠금 수동 오버라이드. 탑승일 기준 자동 마감과 무관하게
-    관리자가 임의로 예약을 열거나(open) 잠글(closed) 수 있고, 자동(auto)으로
-    되돌리면 다시 탑승 BUS_BOOKING_CUTOFF_DAYS일 전 기준 자동 마감을 따른다."""
-    trip = db_helper.get_bus_trip_by_id(trip_id)
-    if not trip:
-        flash('버스 회차를 찾을 수 없습니다.', 'error')
-        return redirect(url_for('admin_bus'))
-
-    override = request.form.get('booking_override', 'auto')
-    if override not in BUS_BOOKING_OVERRIDE_TO_DB:
-        flash('올바르지 않은 값입니다.', 'error')
-        return redirect(url_for('admin_bus'))
-
-    db_helper.update_bus_trip(trip_id, {'booking_override': BUS_BOOKING_OVERRIDE_TO_DB[override]})
-
-    direction_label = get_bus_direction_info(trip['direction'])['label']
-    trip_label = f'{trip["trip_date"]} {direction_label}'
-    if override == 'open':
-        flash(f'{trip_label} 회차의 예약 잠금을 해제했습니다. 마감일이 지났어도 예약할 수 있습니다.', 'success')
-    elif override == 'closed':
-        flash(f'{trip_label} 회차의 예약을 강제로 잠갔습니다.', 'success')
-    else:
-        flash(f'{trip_label} 회차의 예약 마감을 자동(탑승 {BUS_BOOKING_CUTOFF_DAYS}일 전) 기준으로 되돌렸습니다.', 'success')
-    return redirect(url_for('admin_bus'))
-
-
-@app.route('/admin/bus/trips/<int:trip_id>/confirm', methods=['POST'])
-@login_required
-def admin_bus_trip_confirm(trip_id):
-    """버스 운행 확정 처리 — 입금 완료된 예약을 확정하고 신청자에게 안내 메일 발송"""
-    trip = db_helper.get_bus_trip_by_id(trip_id)
-    if not trip:
-        flash('버스 회차를 찾을 수 없습니다.', 'error')
-        return redirect(url_for('admin_bus'))
-
-    db_helper.update_bus_trip(trip_id, {'status': 'confirmed'})
-
-    bookings = db_helper.get_bus_bookings_by_trip(trip_id)
-    confirmed_count = 0
-    for b in bookings:
-        if b['booking_status'] == 'reserved' and b['payment_status'] == 'paid':
-            # 조건부 UPDATE — 중복 클릭/중복 제출이 있어도 실제로 상태를 바꾼
-            # 요청만 메일을 보내도록 해 안내 메일이 두 번 나가지 않게 한다.
-            if not db_helper.mark_bus_booking_confirmed_if_reserved(b['id']):
-                continue
-            email_booking = {**b, 'booking_status': 'confirmed', 'trip': trip}
-            threading.Thread(target=send_bus_trip_confirmed_email, args=(email_booking,), daemon=True).start()
-            confirmed_count += 1
-
-    direction_label = get_bus_direction_info(trip['direction'])['label']
-    flash(f'{trip["trip_date"]} {direction_label} 버스 운행이 확정되었습니다. 입금 완료된 {confirmed_count}건에 안내 메일이 발송됩니다.', 'success')
-    return redirect(url_for('admin_bus'))
-
-
-@app.route('/admin/bus/trips/<int:trip_id>/cancel', methods=['POST'])
-@login_required
-def admin_bus_trip_cancel(trip_id):
-    """버스 회차 전체 취소 — 모든 예약을 취소 처리하고 신청자에게 안내 메일 발송"""
-    trip = db_helper.get_bus_trip_by_id(trip_id)
-    if not trip:
-        flash('버스 회차를 찾을 수 없습니다.', 'error')
-        return redirect(url_for('admin_bus'))
-
-    reason = request.form.get('cancel_reason', '').strip()
-    db_helper.update_bus_trip(trip_id, {'status': 'cancelled'})
-
-    bookings = db_helper.get_bus_bookings_by_trip(trip_id)
-    cancelled_count = 0
-    for b in bookings:
-        if b['booking_status'] == 'cancelled':
-            continue
-        update_data = {'booking_status': 'cancelled'}
-        db_helper.update_bus_booking(b['id'], update_data)
-        if b['payment_status'] == 'paid':
-            threading.Thread(target=payaction_cancel_order, args=(b['order_number'],), daemon=True).start()
-        email_booking = {**b, **update_data, 'trip': trip}
-        threading.Thread(target=send_bus_trip_cancelled_email, args=(email_booking, reason or None), daemon=True).start()
-        cancelled_count += 1
-
-    direction_label = get_bus_direction_info(trip['direction'])['label']
-    flash(f'{trip["trip_date"]} {direction_label} 버스 운행이 취소되었습니다. {cancelled_count}건의 예약자에게 안내 메일이 발송됩니다.', 'success')
-    return redirect(url_for('admin_bus'))
-
-
-@app.route('/admin/bus/trips/<int:trip_id>/delete', methods=['POST'])
-@login_required
-def admin_bus_trip_delete(trip_id):
-    """버스 회차 완전 삭제 — 연결된 예약도 함께 삭제되며, 메일은 발송되지 않는다."""
-    trip = db_helper.get_bus_trip_by_id(trip_id)
-    if not trip:
-        flash('버스 회차를 찾을 수 없습니다.', 'error')
-        return redirect(url_for('admin_bus'))
-
-    direction_label = get_bus_direction_info(trip['direction'])['label']
-    ok = db_helper.delete_bus_trip(trip_id)
-    if ok:
-        flash(f'{trip["trip_date"]} {direction_label} 회차와 관련 예약이 모두 삭제되었습니다. (메일은 발송되지 않았습니다)', 'success')
-    else:
-        flash('삭제 중 오류가 발생했습니다.', 'error')
-    return redirect(url_for('admin_bus'))
-
-
-@app.route('/admin/bus/bookings/<int:booking_id>/mark-paid', methods=['POST'])
-@login_required
-def admin_bus_booking_mark_paid(booking_id):
-    """입금 수동 확인 처리 (PayAction 미연동 시 또는 확인 누락 시 사용)"""
-    booking = db_helper.get_bus_booking_by_id(booking_id)
-    if not booking:
-        flash('예약을 찾을 수 없습니다.', 'error')
-        return redirect(url_for('admin_bus'))
-
-    if booking['payment_status'] == 'paid':
-        flash('이미 입금 확인된 예약입니다.', 'info')
-        return redirect(url_for('admin_bus'))
-
-    if mark_bus_booking_paid(booking, source='admin_manual'):
-        flash(f'{booking["passenger_name"]}님의 입금이 확인 처리되었습니다. 안내 메일이 발송됩니다.', 'success')
-    else:
-        flash('이미 다른 경로(웹훅 등)로 처리되었거나 취소된 예약입니다.', 'info')
-    return redirect(url_for('admin_bus'))
-
-
-@app.route('/admin/bus/bookings/<int:booking_id>/cancel', methods=['POST'])
-@login_required
-def admin_bus_booking_cancel(booking_id):
-    """개별 버스 예약 취소 (관리자)"""
-    booking = db_helper.get_bus_booking_by_id(booking_id)
-    if not booking:
-        flash('예약을 찾을 수 없습니다.', 'error')
-        return redirect(url_for('admin_bus'))
-
-    reason = request.form.get('cancel_reason', '').strip()
-    update_data = {'booking_status': 'cancelled'}
-    if booking['payment_status'] == 'pending':
-        update_data['payment_status'] = 'cancelled'
-
-    updated = db_helper.update_bus_booking(booking_id, update_data)
-    if updated:
-        if booking['payment_status'] == 'paid':
-            threading.Thread(target=payaction_cancel_order, args=(booking['order_number'],), daemon=True).start()
-        email_booking = {**booking, **update_data}
-        threading.Thread(target=send_bus_booking_cancelled_email, args=(email_booking, reason or None), daemon=True).start()
-        flash(f'{booking["passenger_name"]}님의 버스 예약이 취소되었습니다. 안내 메일이 발송됩니다.', 'success')
-    else:
-        flash('취소 처리 중 오류가 발생했습니다.', 'error')
-    return redirect(url_for('admin_bus'))
-
-
-@app.route('/admin/bus/bookings/<int:booking_id>/delete', methods=['POST'])
-@login_required
-def admin_bus_booking_delete(booking_id):
-    """개별 버스 예약 완전 삭제 (메일 발송 없음)"""
-    booking = db_helper.get_bus_booking_by_id(booking_id)
-    if not booking:
-        flash('예약을 찾을 수 없습니다.', 'error')
-        return redirect(url_for('admin_bus'))
-
-    ok = db_helper.delete_bus_booking(booking_id)
-    if ok:
-        flash(f'{booking["passenger_name"]}님의 예약이 삭제되었습니다. (메일은 발송되지 않았습니다)', 'success')
-    else:
-        flash('삭제 중 오류가 발생했습니다.', 'error')
-    return redirect(url_for('admin_bus'))
-
-
-# ============================================
-# 파일 업로드 & 다운로드 링크 생성 (관리자 전용)
-# ============================================
-
-@app.route('/admin/file-links', methods=['GET', 'POST'])
-@login_required
-def admin_file_links():
-    """파일을 업로드하고 바로 다운로드 가능한 링크를 생성하는 관리자 기능"""
-    upload_result = None
-
-    if request.method == 'POST':
-        file = request.files.get('file')
-        if not file or file.filename == '':
-            flash('파일을 선택해주세요.', 'error')
-        elif not allowed_file(file.filename):
-            flash(f'허용되지 않는 파일 형식입니다. 허용 형식: {", ".join(sorted(Config.ALLOWED_EXTENSIONS))}', 'error')
-        else:
-            file_url = save_file(file, subfolder='files')
-            if file_url:
-                upload_result = {
-                    'filename': secure_filename(file.filename),
-                    'url': file_url,
-                }
-            else:
-                flash('파일 업로드 중 오류가 발생했습니다.', 'error')
-
-    return render_template('admin/file_links.html', upload_result=upload_result)
-
-
-# ============================================
 # 성능 최적화: 캐싱 헤더 추가
 # ============================================
 
@@ -3668,13 +2291,8 @@ def add_header(response):
     return response
 
 # ============================================
-# 셔틀버스 & 식단표 API
+# 식단표 API
 # ============================================
-
-@app.route('/schedules/<path:filename>')
-def serve_schedule(filename):
-    """셔틀버스 시간표 CSV 서빙"""
-    return send_from_directory('schedules', filename)
 
 @app.route('/api/menu')
 def api_menu():

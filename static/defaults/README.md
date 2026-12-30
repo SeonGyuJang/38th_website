@@ -4,7 +4,7 @@
 
 ## 파일 구조
 
-- `logo.png` - 웹사이트 로고 (필수)
+- `icons/flow.svg` - 파비콘
 - `banners/` - 기본 배너 이미지
 - `regulations/` - 기본 회칙 파일
 

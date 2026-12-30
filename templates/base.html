@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="고려대학교 세종캠퍼스 제38대 총학생회 홈페이지">
-    <meta name="theme-color" content="#961A32">
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename='defaults/logo.png') }}">
-    <title>{% block title %}고려대학교 세종캠퍼스 제38대 총학생회 홈페이지{% endblock %}</title>
+    <meta name="description" content="고려대학교 세종캠퍼스 제39대 총학생회 FLOW">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='defaults/icons/flow.svg') }}">
+    <title>{% block title %}고려대학교 세종캠퍼스 제39대 총학생회 FLOW{% endblock %}</title>
     <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ static_ver }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" media="print" onload="this.media='all'">
@@ -16,12 +16,9 @@
 <body>
     <header class="header">
         <nav class="nav">
-            <a href="{{ url_for('index') }}" class="logo">
-                <img src="{{ url_for('static', filename='defaults/logo.png') }}" alt="고려대학교 총학생회 로고" class="logo-img">
-                <div class="logo-text">
-                    <div class="logo-title" style="white-space: nowrap; font-size: clamp(0.7rem, 1.8vw, 0.95rem);">고려대학교 세종캠퍼스 제38대 총학생회 비범</div>
-                    <div class="logo-subtitle" style="white-space: nowrap; font-size: clamp(0.55rem, 1.3vw, 0.7rem);">Korea University Sejong Campus Student Council BIBEOM</div>
-                </div>
+            <a href="{{ url_for('index') }}" class="logo" aria-label="제39대 총학생회 FLOW 홈">
+                <span class="logo-mark" lang="en">FLOW</span>
+                <span class="logo-text">고려대학교 세종캠퍼스<br>제39대 총학생회</span>
             </a>
             <button class="menu-toggle" aria-label="메뉴 열기">
                 <span></span><span></span><span></span>
@@ -33,25 +30,24 @@
                 {% if nav_visible.minutes %}<a href="{{ url_for('minutes') }}">회의록</a>{% endif %}
                 {% if nav_visible.regulations %}<a href="{{ url_for('regulations') }}">회칙</a>{% endif %}
                 {% if nav_visible.schedule %}<a href="{{ url_for('schedule') }}">일정</a>{% endif %}
-                {% if nav_visible.programs %}<a href="{{ url_for('programs') }}">프로그램</a>{% endif %}
                 {% if nav_visible.meeting_room %}<a href="{{ url_for('meeting_room') }}">회의실 대관</a>{% endif %}
-                {% if nav_visible.bus %}<a href="{{ url_for('bus') }}">버스 예약</a>{% endif %}
                 {% if nav_visible.archive %}<a href="{{ url_for('archive') }}">아카이브</a>{% endif %}
                 {% if current_user.is_authenticated %}
-                <a href="{{ url_for('admin_dashboard') }}" style="color: var(--apple-blue); font-weight: 700;">관리자</a>
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-admin">관리자</a>
                 <a href="{{ url_for('admin_logout') }}">로그아웃</a>
                 {% endif %}
             </div>
         </nav>
     </header>
 
-    <main style="position: relative; z-index: 1;">
+    <main>
         {% set messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-            <div class="container" style="margin-top: 100px;">
+            <div class="flash-stack" role="status">
                 {% for category, message in messages %}
                     <div class="flash {{ 'flash-error' if category == 'error' else 'flash-success' }}">
-                        {{ message }}
+                        <span>{{ message }}</span>
+                        <button type="button" class="flash-close" aria-label="알림 닫기" onclick="this.parentElement.remove()">&times;</button>
                     </div>
                 {% endfor %}
             </div>
@@ -59,45 +55,26 @@
         {% block content %}{% endblock %}
     </main>
 
-    <footer style="background: linear-gradient(180deg, #fafafa 0%, #f5f5f7 100%); padding: clamp(64px, 14vw, 100px) 0 clamp(32px, 7vw, 48px); border-top: 1px solid var(--border-light);">
-        <div class="container" style="max-width: 1400px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 60px);">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: clamp(40px, 8vw, 60px); margin-bottom: clamp(48px, 10vw, 64px);">
-                <div style="text-align: left;">
-                    <p style="color: var(--text-primary); margin-bottom: 20px; font-weight: 700; font-size: 1.1rem;">고려대학교 세종캠퍼스 제38대 총학생회</p>
-                    <p style="color: var(--text-secondary); margin: 16px 0 0 0; line-height: 1.5;">여러분의 평범한 하루를, 비범한 순간으로!</p>
-                    <p style="color: var(--text-secondary); margin: 16px 0 0 0; line-height: 1.5;">개발 및 관리책임자 : 부총학생회장 장선규</p>
-
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-mark" lang="en" aria-hidden="true">FLOW</div>
+            <div class="footer-grid">
+                <div>
+                    <h4>고려대학교 세종캠퍼스 제39대 총학생회</h4>
+                    <p>세종특별자치시 조치원읍 세종로 2511 학생회관 315호</p>
+                    <p>개발 및 관리책임자 : 장선규</p>
                 </div>
-                <div style="text-align: left;">
-                    <h4 style="color: var(--text-primary); margin-bottom: 20px; font-weight: 700; font-size: 1.1rem;">Contact</h4>
-                    <p style="color: var(--text-secondary); line-height: 1.8; margin: 8px 0;">세종특별자치시 조치원읍 세종로 2511 학생회관 315호</p>
-                    <p style="color: var(--text-secondary); margin: 12px 0 0 0;">
-                        <a href="mailto:dsng3419@korea.ac.kr" style="color: var(--ku-crimson-dark); text-decoration: none; transition: opacity 0.2s;">Email : dsng3419@korea.ac.kr</a>
-                    </p>
-                </div>
-                <div style="text-align: left;">
-                    <h4 style="color: var(--text-primary); margin-bottom: 20px; font-weight: 700; font-size: 1.1rem;">Connect With Us</h4>
-                    <div style="display: flex; gap: 24px; align-items: center;">
-                        <a href="https://www.instagram.com/kus_bibeom_38th/" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-primary); transition: all 0.2s; padding: 10px 14px; border-radius: 8px; background: rgba(188, 24, 136, 0.05);" onmouseover="this.style.background='rgba(188, 24, 136, 0.1)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='rgba(188, 24, 136, 0.05)'; this.style.transform='translateY(0)';">
-                            <img src="{{ url_for('static', filename='defaults/icons/instagram.svg') }}" alt="Instagram" style="width: 32px; height: 32px; object-fit: contain;">
-                            <span style="font-weight: 600; color: #bc1888; font-size: 0.95rem;">Instagram</span>
-                        </a>
-                        <button id="footerInquiryBtn" style="display: flex; align-items: center; gap: 10px; cursor: pointer; border: none; transition: all 0.2s; padding: 10px 14px; border-radius: 8px; background: rgba(150, 26, 50, 0.07); font-family: inherit;" onmouseover="this.style.background='rgba(150, 26, 50, 0.14)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='rgba(150, 26, 50, 0.07)'; this.style.transform='translateY(0)';">
-                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--ku-crimson, #961A32)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                            <span style="font-weight: 600; color: var(--ku-crimson, #961A32); font-size: 0.95rem;">문의하기</span>
-                        </button>
-                    </div>
+                <div>
+                    <h4>연락처</h4>
+                    <p><a href="mailto:dsng3419@korea.ac.kr">dsng3419@korea.ac.kr</a></p>
+                    <p><a href="https://www.instagram.com/kus_bibeom_38th/" target="_blank" rel="noopener noreferrer">인스타그램</a></p>
+                    <p><button type="button" id="footerInquiryBtn">문의하기</button></p>
                 </div>
             </div>
-            <div style="padding-top: 32px; border-top: 1px solid var(--border-light); display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;">
-                <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0;">© 2026 KOREA UNIVERSITY SEJONG CAMPUS STUDENT COUNCIL. <br> All rights reserved.</p>
+            <div class="footer-bottom">
+                <span>© 2027 Korea University Sejong Campus Student Council</span>
                 {% if not current_user.is_authenticated %}
-                <a href="{{ url_for('admin_login') }}" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: rgba(150, 26, 50, 0.05); color: var(--ku-crimson); text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 0.9rem; transition: all 0.2s;" onmouseover="this.style.background='rgba(150, 26, 50, 0.1)'; this.style.transform='translateY(-1px)';" onmouseout="this.style.background='rgba(150, 26, 50, 0.05)'; this.style.transform='translateY(0)';">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 2C9.243 2 7 4.243 7 7v3H6c-1.103 0-2 .897-2 2v8c0 1.103.897 2 2 2h12c1.103 0 2-.897 2-2v-8c0-1.103-.897-2-2-2h-1V7c0-2.757-2.243-5-5-5zM9 7c0-1.654 1.346-3 3-3s3 1.346 3 3v3H9V7zm4 10.723V20h-2v-2.277a1.993 1.993 0 01-1-1.723c0-1.103.897-2 2-2s2 .897 2 2c0 .738-.404 1.376-1 1.723z" fill="currentColor"/>
-                    </svg>
-                    관리자 로그인
-                </a>
+                <a href="{{ url_for('admin_login') }}">관리자 로그인</a>
                 {% endif %}
             </div>
         </div>
@@ -116,24 +93,17 @@
             </svg>
         </button>
 
-        <!-- 셔틀버스 -->
-        <button class="widget-btn" id="widgetBusBtn" title="셔틀버스 시간표" aria-label="셔틀버스 시간표">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="1" y="3" width="15" height="13" rx="2"/>
-                <path d="M16 8h4l3 5v3h-7V8z"/>
-                <circle cx="5.5" cy="18.5" r="2.5"/>
-                <circle cx="18.5" cy="18.5" r="2.5"/>
-            </svg>
-            <span class="widget-label">셔틀버스</span>
-        </button>
-
-        <div class="widget-divider"></div>
-
         <!-- 인스타그램 -->
         <a class="widget-btn" href="https://www.instagram.com/kus_bibeom_38th/" target="_blank" rel="noopener noreferrer" title="인스타그램" aria-label="인스타그램">
-            <img src="{{ url_for('static', filename='defaults/icons/instagram.svg') }}" alt="Instagram" class="widget-icon-img">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="5"/>
+                <circle cx="12" cy="12" r="4"/>
+                <circle cx="17.2" cy="6.8" r="0.6" fill="currentColor"/>
+            </svg>
             <span class="widget-label">인스타</span>
         </a>
+
+        <div class="widget-divider"></div>
 
         <!-- 문의하기 -->
         <button class="widget-btn widget-btn--inquiry" id="widgetInquiryBtn" title="문의하기" aria-label="문의하기">
@@ -148,40 +118,10 @@
         <!-- 식단표 -->
         <button class="widget-btn" id="widgetMenuBtn" title="식단표" aria-label="식단표">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 11l19-9-9 19-2-8-8-2z"/>
+                <path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2.5-3-5.5S15.5 3 17 3s3 2.5 3 5.5S19 14 17 14z"/>
             </svg>
             <span class="widget-label">식단표</span>
         </button>
-    </div>
-
-    <!-- ===================== 셔틀버스 모달 ===================== -->
-    <div class="widget-modal-overlay" id="busModal">
-        <div class="widget-modal">
-            <div class="widget-modal-header">
-                <h2>셔틀버스 시간표</h2>
-                <div class="widget-modal-actions">
-                    <button class="bus-view-toggle" id="busViewToggle" aria-label="전체 시간표 보기">전체</button>
-                    <button class="widget-modal-close" id="busModalClose" aria-label="닫기">&times;</button>
-                </div>
-            </div>
-            <div class="widget-modal-body">
-                <div class="bus-time-display" id="widgetCurrentTime"></div>
-                <div class="bus-sections-grid">
-                    <div class="bus-section-card">
-                        <h3>학교 → 조치원역</h3>
-                        <div id="widgetSchoolToStation"></div>
-                    </div>
-                    <div class="bus-section-card">
-                        <h3>조치원역 → 학교</h3>
-                        <div id="widgetStationToSchool"></div>
-                    </div>
-                    <div class="bus-section-card">
-                        <h3>오송역 노선</h3>
-                        <div id="widgetOsongBuses"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 
     <!-- ===================== 식단표 모달 ===================== -->
@@ -268,7 +208,7 @@
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                     </svg>
                 </div>
-                <h3 style="margin: 0 0 8px 0; font-size: 1.05rem; font-weight: 700; color: #1a1a1a;">무엇이든 물어보세요!</h3>
+                <h3 style="margin: 0 0 8px 0; font-size: 1.05rem; font-weight: 700; color: #0a0a0a;">무엇이든 물어보세요!</h3>
                 <p style="margin: 0; color: #666; font-size: 0.88rem; line-height: 1.5;">총학생회 관련 문의사항을 남겨주시면<br>이메일로 빠르게 답변 드리겠습니다.</p>
             </div>
             <button class="chat-start-btn" id="chatStartBtn">문의 작성하기</button>
@@ -278,15 +218,15 @@
         <div class="chat-panel-body" id="chatBodyForm" style="display:none;">
             <form id="chatInquiryForm" novalidate>
                 <div class="chat-form-group">
-                    <label class="chat-form-label" for="chatName">이름 <span style="color: var(--ku-crimson);">*</span></label>
+                    <label class="chat-form-label" for="chatName">이름 <span style="color: var(--ink);">*</span></label>
                     <input type="text" id="chatName" name="name" class="chat-form-input" placeholder="홍길동" required autocomplete="name">
                 </div>
                 <div class="chat-form-group">
-                    <label class="chat-form-label" for="chatEmail">이메일 <span style="color: var(--ku-crimson);">*</span></label>
+                    <label class="chat-form-label" for="chatEmail">이메일 <span style="color: var(--ink);">*</span></label>
                     <input type="email" id="chatEmail" name="email" class="chat-form-input" placeholder="example@korea.ac.kr" required autocomplete="email">
                 </div>
                 <div class="chat-form-group">
-                    <label class="chat-form-label" for="chatMessage">문의 내용 <span style="color: var(--ku-crimson);">*</span></label>
+                    <label class="chat-form-label" for="chatMessage">문의 내용 <span style="color: var(--ink);">*</span></label>
                     <textarea id="chatMessage" name="message" class="chat-form-textarea" placeholder="궁금한 사항이나 의견을 자유롭게 작성해주세요." rows="5" required></textarea>
                 </div>
                 <div id="chatFormError" class="chat-form-error" style="display:none;"></div>
@@ -307,15 +247,15 @@
         <!-- 완료 화면 -->
         <div class="chat-panel-body" id="chatBodySuccess" style="display:none;">
             <div class="chat-welcome" style="padding-top: 32px;">
-                <div class="chat-welcome-icon" style="background: linear-gradient(135deg, #4CD964, #34c759);">
+                <div class="chat-welcome-icon">
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="20 6 9 17 4 12"/>
                     </svg>
                 </div>
-                <h3 style="margin: 0 0 8px 0; font-size: 1.05rem; font-weight: 700; color: #1a1a1a;">문의가 접수되었습니다!</h3>
+                <h3 style="margin: 0 0 8px 0; font-size: 1.05rem; font-weight: 700; color: #0a0a0a;">문의가 접수되었습니다!</h3>
                 <p style="margin: 0; color: #666; font-size: 0.88rem; line-height: 1.5;">입력하신 이메일로 빠른 시일 내에<br>답변 드리겠습니다. 감사합니다!</p>
             </div>
-            <button class="chat-start-btn" id="chatAnotherBtn" style="background: white; color: var(--ku-crimson); border: 2px solid var(--ku-crimson);">또 다른 문의 작성</button>
+            <button class="chat-start-btn" id="chatAnotherBtn" style="background: white; color: var(--ink); border: 2px solid var(--ink);">또 다른 문의 작성</button>
         </div>
     </div>
 </body>

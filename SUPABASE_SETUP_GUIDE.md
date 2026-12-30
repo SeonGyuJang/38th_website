@@ -1,6 +1,6 @@
 # Supabase 설정 가이드
 
-고려대학교 38대 총학생회 웹사이트를 Supabase 데이터베이스로 연동하는 완벽한 가이드입니다.
+고려대학교 세종캠퍼스 총학생회 웹사이트를 Supabase 데이터베이스로 연동하는 완벽한 가이드입니다.
 
 ## 목차
 
@@ -60,7 +60,6 @@
    - `promise_progress` - 공약 진행상황
    - `meeting_minutes` - 회의록
    - `regulations` - 회칙
-   - `programs` - 프로그램
    - `organizations` - 조직도
    - `banners` - 배너
    - `archives` - 아카이브
@@ -86,14 +85,14 @@
 
 ```bash
 # Flask Configuration
-SECRET_KEY=bf32b61e0273df89dc5495dbc43fe27f5d34d59ac217841cb42fc541a05b96e3
+SECRET_KEY=your-random-secret-key-here
 FLASK_ENV=production
 FLASK_DEBUG=False
 
 # Supabase Configuration
 SUPABASE_URL=https://your-project-id.supabase.co
 SUPABASE_KEY=your-anon-public-key-here
-SUPABASE_SERVICE_ROLE_KEY=sb_secret_ValH8Hgov-HYb24DGLYlJQ_2gQaJrfr
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key-here
 # Application Configuration
 PORT=1992
 ```
@@ -433,4 +432,4 @@ Supabase는 자동 백업을 제공하지만, 수동 백업도 가능합니다:
 
 **마지막 업데이트**: 2025-12-20
 **작성자**: Claude AI (Anthropic)
-**프로젝트**: 고려대학교 38대 총학생회 웹사이트
+**프로젝트**: 고려대학교 세종캠퍼스 총학생회 웹사이트

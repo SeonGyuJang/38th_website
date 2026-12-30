@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}공약 - 고려대학교 38대 총학생회{% endblock %}
+{% block title %}공약 - 고려대학교 세종캠퍼스 제39대 총학생회 FLOW{% endblock %}
 
 {% block content %}
+{% from "_macros.html" import page_head with context %}
 <style>
     @keyframes fadeIn {
         from {
@@ -49,7 +50,7 @@
 
     .category-card {
         background: white;
-        border-radius: 24px;
+        border-radius: var(--radius);
         padding: clamp(32px, 6vw, 48px);
         box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
         border: 2px solid rgba(0, 0, 0, 0.06);
@@ -65,7 +66,7 @@
 
     .promise-card {
         background: white;
-        border-radius: 20px;
+        border-radius: var(--radius);
         border: 2px solid rgba(0,0,0,0.06);
         box-shadow: 0 2px 12px rgba(0,0,0,0.04);
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -96,7 +97,7 @@
 
     .promise-card.expanded {
         box-shadow: 0 8px 32px rgba(0,0,0,0.12);
-        border-color: rgba(150, 26, 50, 0.2);
+        border-color: rgba(0, 0, 0, 0.2);
     }
 
     .expand-icon svg {
@@ -122,25 +123,19 @@
     }
 </style>
 
-<div class="container" style="padding-top: 100px; padding-bottom: 100px;">
-    <!-- 헤더 -->
-    <div class="promise-header">
-        <div style="display: inline-block; padding: 10px 24px; background: rgba(150, 26, 50, 0.08); border-radius: 100px; margin-bottom: 24px; border: 1px solid rgba(150, 26, 50, 0.15);">
-            <span style="color: var(--ku-crimson); font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; font-size: clamp(0.7rem, 1.5vw, 0.8rem);">Promises & Commitments</span>
-        </div>
-        <h1 class="promise-title">공약 이행 현황</h1>
-        <p class="promise-subtitle">학우 여러분과의 약속을 투명하게 공개하고, <br class="show-mobile"> 지켜나가겠습니다</p>
-    </div>
+{{ page_head('Promises', '공약 이행 현황', '학우 여러분과의 약속을 투명하게 공개합니다') }}
+<div class="container" style="padding-top: clamp(40px, 7vw, 72px); padding-bottom: 100px;">
+
 
     <!-- 카테고리 필터 -->
     {% if categories %}
     <div style="margin-bottom: 50px;">
-        <div style="display: flex; justify-content: center; padding: 24px; background: white; border-radius: 20px; box-shadow: 0 2px 16px rgba(0, 0, 0, 0.04); border: 1px solid rgba(0, 0, 0, 0.06);">
+        <div style="display: flex; justify-content: center; padding: 24px; background: white; border-radius: var(--radius); box-shadow: 0 2px 16px rgba(0, 0, 0, 0.04); border: 1px solid rgba(0, 0, 0, 0.06);">
             <div style="position: relative; width: 100%; max-width: 400px;">
-                <svg width="20" height="20" viewBox="0 0 16 16" fill="var(--ku-crimson)" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); pointer-events: none; z-index: 1;">
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="var(--ink)" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); pointer-events: none; z-index: 1;">
                     <path d="M3 4h10M3 8h10M3 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                 </svg>
-                <select onchange="filterCategory(this.value)" style="width: 100%; padding: 14px 20px 14px 48px; background: white; border: 2px solid rgba(150, 26, 50, 0.15); border-radius: 14px; font-size: clamp(0.95rem, 2.2vw, 1.05rem); font-weight: 700; color: var(--text-primary); cursor: pointer; appearance: none; background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg width=%2716%27 height=%2716%27 viewBox=%270 0 16 16%27 fill=%27none%27 xmlns=%27http://www.w3.org/2000/svg%27%3e%3cpath d=%27M4 6L8 10L12 6%27 stroke=%27%23961A32%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 16px center; transition: all 0.2s ease;">
+                <select onchange="filterCategory(this.value)" style="width: 100%; padding: 14px 20px 14px 48px; background: white; border: 2px solid rgba(0, 0, 0, 0.15); border-radius: var(--radius); font-size: clamp(0.95rem, 2.2vw, 1.05rem); font-weight: 700; color: var(--text-primary); cursor: pointer; appearance: none; background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg width=%2716%27 height=%2716%27 viewBox=%270 0 16 16%27 fill=%27none%27 xmlns=%27http://www.w3.org/2000/svg%27%3e%3cpath d=%27M4 6L8 10L12 6%27 stroke=%27%230a0a0a%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 16px center; transition: all 0.2s ease;">
                     <option value="all">전체</option>
                     {% for category in categories.keys() %}
                     <option value="{{ category }}">{{ category }}</option>
@@ -152,19 +147,19 @@
     {% endif %}
 
     <!-- 전체 이행률 히어로 카드 -->
-    <div id="overall-achievement-card" style="background: white; border-radius: 24px; padding: clamp(60px, 10vw, 100px) clamp(40px, 8vw, 80px); text-align: center; box-shadow: 0 4px 40px rgba(150, 26, 50, 0.08); margin-bottom: 80px; position: relative; overflow: hidden; border: 1px solid rgba(150, 26, 50, 0.08);">
+    <div id="overall-achievement-card" style="background: white; border-radius: var(--radius); padding: clamp(60px, 10vw, 100px) clamp(40px, 8vw, 80px); text-align: center; box-shadow: 0 4px 40px rgba(0, 0, 0, 0.08); margin-bottom: 80px; position: relative; overflow: hidden; border: 1px solid rgba(0, 0, 0, 0.08);">
         <div style="position: relative; z-index: 2;">
-            <div style="display: inline-block; padding: 8px 20px; background: rgba(150, 26, 50, 0.08); border-radius: 100px; margin-bottom: clamp(32px, 6vw, 40px); border: 1px solid rgba(150, 26, 50, 0.12);">
-                <span style="font-size: clamp(0.75rem, 1.8vw, 0.85rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ku-crimson);">Overall Achievement</span>
+            <div style="display: inline-block; padding: 8px 20px; background: rgba(0, 0, 0, 0.08); border-radius: 100px; margin-bottom: clamp(32px, 6vw, 40px); border: 1px solid rgba(0, 0, 0, 0.12);">
+                <span style="font-size: clamp(0.75rem, 1.8vw, 0.85rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink);">Overall Achievement</span>
             </div>
 
             <div style="position: relative; width: clamp(220px, 45vw, 320px); height: clamp(220px, 45vw, 320px); margin: 0 auto clamp(40px, 8vw, 56px);">
                 <svg viewBox="0 0 36 36" style="transform: rotate(-90deg); width: 100%; height: 100%;">
-                    <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(150, 26, 50, 0.08)" stroke-width="2.5" />
-                    <path class="overall-progress-ring" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--ku-crimson)" stroke-width="3.5" stroke-dasharray="0, 100" stroke-linecap="round" style="transition: stroke-dasharray 1.2s ease 0.3s;" />
+                    <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(0, 0, 0, 0.08)" stroke-width="2.5" />
+                    <path class="overall-progress-ring" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-dasharray="0, 100" stroke-linecap="round" style="transition: stroke-dasharray 1.2s ease 0.3s;" />
                 </svg>
                 <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-                    <span class="overall-percentage" style="font-size: clamp(3.5rem, 12vw, 6rem); font-weight: 900; color: var(--ku-crimson); line-height: 1;">0%</span>
+                    <span class="overall-percentage" style="font-size: clamp(3.5rem, 12vw, 6rem); font-weight: 900; color: var(--ink); line-height: 1;">0%</span>
                     <span style="font-size: clamp(0.85rem, 2vw, 1.1rem); color: var(--text-secondary); font-weight: 700; letter-spacing: 0.1em; margin-top: 12px; text-transform: uppercase;">Achieved</span>
                 </div>
             </div>
@@ -179,14 +174,14 @@
     <!-- 카테고리별 공약 -->
     {% if categories %}
         {% set category_colors = {
-            0: {'solid': '#961A32', 'light': 'rgba(150, 26, 50, 0.08)', 'glow': 'rgba(150, 26, 50, 0.15)'},
-            1: {'solid': '#0969DA', 'light': 'rgba(9, 105, 218, 0.08)', 'glow': 'rgba(9, 105, 218, 0.15)'},
-            2: {'solid': '#1A7F37', 'light': 'rgba(26, 127, 55, 0.08)', 'glow': 'rgba(26, 127, 55, 0.15)'},
-            3: {'solid': '#8250DF', 'light': 'rgba(130, 80, 223, 0.08)', 'glow': 'rgba(130, 80, 223, 0.15)'},
-            4: {'solid': '#BC4C00', 'light': 'rgba(188, 76, 0, 0.08)', 'glow': 'rgba(188, 76, 0, 0.15)'},
-            5: {'solid': '#0A3069', 'light': 'rgba(10, 48, 105, 0.08)', 'glow': 'rgba(10, 48, 105, 0.15)'},
-            6: {'solid': '#A0216C', 'light': 'rgba(160, 33, 108, 0.08)', 'glow': 'rgba(160, 33, 108, 0.15)'},
-            7: {'solid': '#6E7781', 'light': 'rgba(110, 119, 129, 0.08)', 'glow': 'rgba(110, 119, 129, 0.15)'}
+            0: {'solid': '#0a0a0a', 'light': 'rgba(0, 0, 0, 0.08)', 'glow': 'rgba(0, 0, 0, 0.15)'},
+            1: {'solid': '#0a0a0a', 'light': 'rgba(0, 0, 0, 0.08)', 'glow': 'rgba(0, 0, 0, 0.15)'},
+            2: {'solid': '#0a0a0a', 'light': 'rgba(0, 0, 0, 0.08)', 'glow': 'rgba(0, 0, 0, 0.15)'},
+            3: {'solid': '#0a0a0a', 'light': 'rgba(0, 0, 0, 0.08)', 'glow': 'rgba(0, 0, 0, 0.15)'},
+            4: {'solid': '#0a0a0a', 'light': 'rgba(0, 0, 0, 0.08)', 'glow': 'rgba(0, 0, 0, 0.15)'},
+            5: {'solid': '#0a0a0a', 'light': 'rgba(0, 0, 0, 0.08)', 'glow': 'rgba(0, 0, 0, 0.15)'},
+            6: {'solid': '#0a0a0a', 'light': 'rgba(0, 0, 0, 0.08)', 'glow': 'rgba(0, 0, 0, 0.15)'},
+            7: {'solid': '#0a0a0a', 'light': 'rgba(0, 0, 0, 0.08)', 'glow': 'rgba(0, 0, 0, 0.15)'}
         } %}
 
         {% for category, promises_list in categories.items() %}
@@ -268,7 +263,7 @@
         </section>
         {% endfor %}
     {% else %}
-    <div style="text-align: center; padding: 100px 20px; background: white; border-radius: 24px; box-shadow: 0 2px 16px rgba(0,0,0,0.04);">
+    <div style="text-align: center; padding: 100px 20px; background: white; border-radius: var(--radius); box-shadow: 0 2px 16px rgba(0,0,0,0.04);">
         <div style="width: 140px; height: 140px; border-radius: 50%; background: linear-gradient(135deg, #f5f5f7 0%, #e8e8ed 100%); margin: 0 auto 32px; display: flex; align-items: center; justify-content: center;">
             <svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.5">
                 <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
@@ -381,14 +376,14 @@
             html += `
                 <div style="margin: clamp(24px, 5vw, 32px) 0;">
                     <h4 style="font-size: clamp(1.05rem, 2.4vw, 1.2rem); font-weight: 800; color: var(--text-primary); margin-bottom: 16px; display: flex; align-items: center; gap: 10px;">
-                        <div style="width: 32px; height: 32px; background: ${colorSolid}; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                        <div style="width: 32px; height: 32px; background: ${colorSolid}; border-radius: var(--radius); display: flex; align-items: center; justify-content: center;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
                                 <path d="M9 12h6m-6 4h6m-6-8h6m-7 13h8a2 2 0 002-2V7.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0011.586 1H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
                             </svg>
                         </div>
                         상세 설명
                     </h4>
-                    <div style="background: linear-gradient(135deg, #F5F5F7 0%, #E8E8ED 100%); border-radius: 16px; padding: clamp(20px, 4vw, 28px); border: 1px solid rgba(0, 0, 0, 0.04);">
+                    <div style="background: linear-gradient(135deg, #F5F5F7 0%, #E8E8ED 100%); border-radius: var(--radius); padding: clamp(20px, 4vw, 28px); border: 1px solid rgba(0, 0, 0, 0.04);">
                         <p style="font-size: clamp(0.9rem, 2.1vw, 1rem); line-height: 1.85; color: var(--text-primary); margin: 0; white-space: pre-line; word-break: keep-all; overflow-wrap: break-word;">${data.detailed_description}</p>
                     </div>
                 </div>
@@ -399,7 +394,7 @@
             html += `
                 <div style="margin: clamp(24px, 5vw, 32px) 0;">
                     <h4 style="font-size: clamp(1.05rem, 2.4vw, 1.2rem); font-weight: 800; color: var(--text-primary); margin-bottom: 24px; display: flex; align-items: center; gap: 10px;">
-                        <div style="width: 32px; height: 32px; background: ${colorSolid}; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                        <div style="width: 32px; height: 32px; background: ${colorSolid}; border-radius: var(--radius); display: flex; align-items: center; justify-content: center;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
                                 <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
@@ -414,7 +409,7 @@
                 html += `
                     <div style="position: relative; margin-bottom: clamp(20px, 4vw, 28px); padding-left: clamp(20px, 4vw, 28px);">
                         <div style="position: absolute; left: 0; top: 6px; width: 22px; height: 22px; background: white; border: 4px solid ${colorSolid}; border-radius: 50%; box-shadow: 0 2px 8px ${colorLight};"></div>
-                        <div style="background: white; border-radius: 14px; padding: clamp(16px, 3.5vw, 20px); border: 1.5px solid rgba(0, 0, 0, 0.08);">
+                        <div style="background: white; border-radius: var(--radius); padding: clamp(16px, 3.5vw, 20px); border: 1.5px solid rgba(0, 0, 0, 0.08);">
                             <div style="font-size: clamp(0.75rem, 1.8vw, 0.85rem); color: ${colorSolid}; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">
                                 ${update.date}
                             </div>

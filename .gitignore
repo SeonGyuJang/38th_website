@@ -46,6 +46,9 @@ student_council.db
 *~
 .DS_Store
 
+# 임기 교체 백업 (개인정보 포함)
+backups/
+
 # Logs
 *.log
 logs/

@@ -1,703 +1,164 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section style="padding-top: 52px;">
-    {% if banners %}
-    <div class="banner-carousel" style="position: relative; width: 100%; height: clamp(180px, 30vw, 350px); background: linear-gradient(135deg, #f5f5f7 0%, #e8e8ed 100%); overflow: hidden;">
-        <!-- 배너 슬라이드 -->
-        <div class="banner-slides" style="display: flex; width: 100%; height: 100%; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);">
-            {% for banner in banners %}
-            <div class="banner-slide" style="min-width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
-                {% if banner.link %}
-                <a href="{{ banner.link }}" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
-                    <img src="{{ banner.image_url }}" alt="{{ banner.title }}" style="width: 100%; height: 100%; object-fit: contain;">
-                </a>
-                {% else %}
-                <img src="{{ banner.image_url }}" alt="{{ banner.title }}" style="width: 100%; height: 100%; object-fit: contain;">
-                {% endif %}
+{% from "_macros.html" import wave with context %}
+
+<!-- 검정과 흰색이 물결을 경계로 반전되는 첫 화면 -->
+<section class="hero">
+    <div class="hero-water" aria-hidden="true">
+        <svg viewBox="0 0 2400 400" preserveAspectRatio="none">
+            <path d="M0 60C200 0 400 0 600 60S1000 120 1200 60S1600 0 1800 60S2200 120 2400 60V400H0Z"/>
+        </svg>
+    </div>
+    <p class="hero-top">고려대학교 세종캠퍼스 제39대 총학생회</p>
+    <h1 class="hero-word" lang="en">FLOW</h1>
+    <div class="hero-actions">
+        {% if nav_visible.meeting_room %}<a href="{{ url_for('meeting_room') }}" class="btn">회의실 대관</a>{% endif %}
+        {% if nav_visible.promises %}<a href="{{ url_for('promises') }}" class="btn btn-outline">공약 보기</a>{% endif %}
+    </div>
+</section>
+
+{% if banners %}
+<section class="banner-section">
+    <div class="container">
+        <div class="banner-carousel">
+            <div class="banner-slides">
+                {% for banner in banners %}
+                <div class="banner-slide">
+                    {% if banner.link %}<a href="{{ banner.link }}">{% endif %}
+                    <img src="{{ banner.image_url }}" alt="{{ banner.title }}">
+                    {% if banner.link %}</a>{% endif %}
+                </div>
+                {% endfor %}
             </div>
-            {% endfor %}
-        </div>
-
-        <!-- 좌우 네비게이션 버튼 -->
-        {% if banners|length > 1 %}
-        <button class="banner-prev" onclick="changeBanner(-1)" style="position: absolute; left: clamp(8px, 2vw, 16px); top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.9); border: none; border-radius: 50%; width: clamp(32px, 6vw, 40px); height: clamp(32px, 6vw, 40px); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all 0.2s; z-index: 10;">
-            <svg width="clamp(12px, 3vw, 16px)" height="clamp(12px, 3vw, 16px)" viewBox="0 0 16 16" fill="none">
-                <path d="M10 12L6 8L10 4" stroke="#1d1d1f" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
-        </button>
-        <button class="banner-next" onclick="changeBanner(1)" style="position: absolute; right: clamp(8px, 2vw, 16px); top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.9); border: none; border-radius: 50%; width: clamp(32px, 6vw, 40px); height: clamp(32px, 6vw, 40px); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all 0.2s; z-index: 10;">
-            <svg width="clamp(12px, 3vw, 16px)" height="clamp(12px, 3vw, 16px)" viewBox="0 0 16 16" fill="none">
-                <path d="M6 12L10 8L6 4" stroke="#1d1d1f" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
-        </button>
-
-        <!-- 인디케이터 점 -->
-        <div class="banner-indicators" style="position: absolute; bottom: clamp(12px, 2.5vw, 16px); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 10;">
-            {% for banner in banners %}
-            <button class="banner-indicator {% if loop.first %}active{% endif %}" onclick="goToBanner({{ loop.index0 }})" style="width: 8px; height: 8px; border-radius: 50%; border: none; background: rgba(255,255,255,0.5); cursor: pointer; transition: all 0.3s; padding: 0;">
+            {% if banners|length > 1 %}
+            <button type="button" class="banner-nav banner-prev" aria-label="이전 배너">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="2"/></svg>
             </button>
-            {% endfor %}
+            <button type="button" class="banner-nav banner-next" aria-label="다음 배너">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+            <div class="banner-dots">
+                {% for banner in banners %}
+                <button type="button" class="banner-dot{% if loop.first %} active{% endif %}" aria-label="{{ loop.index }}번째 배너"></button>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if nav_visible.schedule or nav_visible.minutes %}
+<section class="home-section">
+    <div class="container home-columns">
+        {% if nav_visible.schedule %}
+        <div>
+            <div class="home-head">
+                <h2>다가오는 일정</h2>
+                <a href="{{ url_for('schedule') }}">전체 보기</a>
+            </div>
+            {% if upcoming_schedules %}
+            <ul class="home-list">
+                {% for schedule in upcoming_schedules %}
+                <li>
+                    <a href="{{ url_for('schedule') }}">
+                        <span class="home-date">{{ schedule.start_date.strftime('%m.%d') }}</span>
+                        <span class="home-item">
+                            <strong>{{ schedule.title }}</strong>
+                            <small>{{ schedule.start_date.strftime('%H:%M') }}{% if schedule.location %} · {{ schedule.location }}{% endif %}</small>
+                        </span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="home-empty">예정된 일정이 없습니다.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if nav_visible.minutes %}
+        <div>
+            <div class="home-head">
+                <h2>최근 회의록</h2>
+                <a href="{{ url_for('minutes') }}">전체 보기</a>
+            </div>
+            {% if recent_minutes %}
+            <ul class="home-list">
+                {% for minute in recent_minutes %}
+                <li>
+                    <a href="{{ url_for('minute_detail', minute_id=minute.id) }}">
+                        <span class="home-date">{{ minute.meeting_date.strftime('%m.%d') }}</span>
+                        <span class="home-item">
+                            <strong>{{ minute.title }}</strong>
+                            {% if minute.meeting_type %}<small>{{ minute.meeting_type }}</small>{% endif %}
+                        </span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="home-empty">아직 등록된 회의록이 없습니다.</p>
+            {% endif %}
         </div>
         {% endif %}
     </div>
-
-    <script>
-    let currentBannerIndex = 0;
-    const totalBanners = {{ banners|length }};
-    let bannerAutoPlayInterval;
-
-    function changeBanner(direction) {
-        currentBannerIndex = (currentBannerIndex + direction + totalBanners) % totalBanners;
-        updateBannerDisplay();
-        resetBannerAutoPlay();
-    }
-
-    function goToBanner(index) {
-        currentBannerIndex = index;
-        updateBannerDisplay();
-        resetBannerAutoPlay();
-    }
-
-    function updateBannerDisplay() {
-        const slides = document.querySelector('.banner-slides');
-        const indicators = document.querySelectorAll('.banner-indicator');
-
-        slides.style.transform = `translateX(-${currentBannerIndex * 100}%)`;
-
-        indicators.forEach((indicator, index) => {
-            if (index === currentBannerIndex) {
-                indicator.classList.add('active');
-                indicator.style.background = 'rgba(255,255,255,0.9)';
-                indicator.style.width = '24px';
-            } else {
-                indicator.classList.remove('active');
-                indicator.style.background = 'rgba(255,255,255,0.5)';
-                indicator.style.width = '8px';
-            }
-        });
-    }
-
-    function startBannerAutoPlay() {
-        if (totalBanners > 1) {
-            bannerAutoPlayInterval = setInterval(() => {
-                changeBanner(1);
-            }, 5000);
-        }
-    }
-
-    function resetBannerAutoPlay() {
-        clearInterval(bannerAutoPlayInterval);
-        startBannerAutoPlay();
-    }
-
-    // 호버 시 자동재생 멈춤
-    document.querySelector('.banner-carousel')?.addEventListener('mouseenter', () => {
-        clearInterval(bannerAutoPlayInterval);
-    });
-
-    document.querySelector('.banner-carousel')?.addEventListener('mouseleave', () => {
-        startBannerAutoPlay();
-    });
-
-    // 페이지 로드 시 자동재생 시작
-    startBannerAutoPlay();
-    </script>
-
-    <style>
-    .banner-prev:hover, .banner-next:hover {
-        background: rgba(255,255,255,1);
-        transform: translateY(-50%) scale(1.1);
-    }
-    .banner-prev:active, .banner-next:active {
-        transform: translateY(-50%) scale(0.95);
-    }
-    </style>
-    {% endif %}
 </section>
-
-<!-- 히어로 섹션 - 항상 표시 -->
-<section class="hero-section" style="position: relative; overflow: hidden; background: linear-gradient(180deg, #ffffff 0%, #f5f5f7 100%); padding: clamp(80px, 20vw, 160px) 0 clamp(100px, 22vw, 180px);">
-    <!-- 배경 장식 요소들 - 애니메이션 최적화 -->
-    <div style="position: absolute; top: 10%; right: -5%; width: clamp(300px, 60vw, 600px); height: clamp(300px, 60vw, 600px); background: radial-gradient(circle, rgba(150, 26, 50, 0.08) 0%, transparent 70%); border-radius: 50%; filter: blur(80px); will-change: transform; animation: float 20s ease-in-out infinite;"></div>
-    <div style="position: absolute; bottom: 5%; left: -8%; width: clamp(400px, 70vw, 700px); height: clamp(400px, 70vw, 700px); background: radial-gradient(circle, rgba(150, 26, 50, 0.06) 0%, transparent 70%); border-radius: 50%; filter: blur(100px); will-change: transform; animation: float 25s ease-in-out infinite reverse;"></div>
-
-    <div class="container" style="position: relative; z-index: 2;">
-        <div style="text-align: center; max-width: 1100px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 24px);">
-            <!-- 상단 배지 -->
-            <div class="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 24px; background: rgba(150, 26, 50, 0.08); backdrop-filter: blur(10px); border-radius: 100px; margin-bottom: clamp(32px, 6vw, 48px); border: 1px solid rgba(150, 26, 50, 0.15); opacity: 0; animation: fadeInUp 0.8s ease-out 0.2s forwards;">
-                <div style="width: 8px; height: 8px; background: var(--ku-crimson); border-radius: 50%; animation: pulse 2s ease-in-out infinite;"></div>
-                <span style="font-size: clamp(0.75rem, 1.8vw, 0.9rem); font-weight: 700; color: var(--ku-crimson); letter-spacing: 0.05em;">KOREA UNIVERSITY SEJONG</span>
-            </div>
-
-            <!-- 메인 타이틀 -->
-            <h1 class="hero-title" style="font-size: clamp(2.5rem, 8vw, 5.5rem); font-weight: 900; line-height: 1.1; letter-spacing: -0.04em; margin-bottom: clamp(24px, 4vw, 32px); background: linear-gradient(135deg, var(--ku-crimson) 0%, #b02a44 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; opacity: 0; animation: fadeInUp 0.8s ease-out 0.4s forwards;">
-                비범한 순간을 위해
-            </h1>
-
-            <!-- 서브 타이틀 -->
-            <div style="margin-bottom: clamp(20px, 4vw, 28px); opacity: 0; animation: fadeInUp 0.8s ease-out 0.6s forwards;">
-                <p style="font-size: clamp(1.3rem, 3.5vw, 2.2rem); font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em; margin-bottom: 8px;">
-                    제38대 총학생회 <span style="color: var(--ku-crimson); font-weight: 900;">'비범'</span>
-                </p>
-            </div>
-
-            <!-- 슬로건 -->
-            <p class="hero-slogan" style="font-size: clamp(1.1rem, 2.8vw, 1.8rem); color: var(--text-secondary); line-height: 1.6; font-weight: 500; max-width: 800px; margin: 0 auto clamp(40px, 8vw, 56px); opacity: 0; animation: fadeInUp 0.8s ease-out 0.8s forwards;">
-                여러분의 평범한 하루를,<br class="show-mobile">
-                <span style="color: var(--ku-crimson); font-weight: 700;">비범한 순간</span>으로!
-            </p>
-
-            <!-- CTA 버튼들 -->
-            <div style="display: flex; gap: clamp(12px, 3vw, 16px); justify-content: center; flex-wrap: wrap; opacity: 0; animation: fadeInUp 0.8s ease-out 1s forwards;">
-                <a href="{{ url_for('promises') }}" style="display: inline-flex; align-items: center; gap: 8px; padding: clamp(14px, 3vw, 18px) clamp(28px, 5vw, 36px); background: var(--ku-crimson); color: white; text-decoration: none; border-radius: 12px; font-weight: 700; font-size: clamp(0.95rem, 2.2vw, 1.1rem); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 4px 20px rgba(150, 26, 50, 0.25);"
-                   onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 30px rgba(150, 26, 50, 0.35)';"
-                   onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 20px rgba(150, 26, 50, 0.25)';">
-                    공약 현황 보기
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <path d="M6 12L10 8L6 4" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-                    </svg>
-                </a>
-                <a href="{{ url_for('organization') }}" style="display: inline-flex; align-items: center; gap: 8px; padding: clamp(14px, 3vw, 18px) clamp(28px, 5vw, 36px); background: rgba(150, 26, 50, 0.08); color: var(--ku-crimson); text-decoration: none; border-radius: 12px; font-weight: 700; font-size: clamp(0.95rem, 2.2vw, 1.1rem); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 1.5px solid rgba(150, 26, 50, 0.2);"
-                   onmouseover="this.style.background='rgba(150, 26, 50, 0.12)'; this.style.borderColor='var(--ku-crimson)'; this.style.transform='translateY(-2px)';"
-                   onmouseout="this.style.background='rgba(150, 26, 50, 0.08)'; this.style.borderColor='rgba(150, 26, 50, 0.2)'; this.style.transform='translateY(0)';">
-                    조직도 보기
-                </a>
-            </div>
-
-            <!-- 스크롤 인디케이터 -->
-            <div style="margin-top: clamp(60px, 12vw, 80px); opacity: 0; animation: fadeInUp 0.8s ease-out 1.2s forwards;">
-                <div style="display: inline-flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0.4;">
-                    <span style="font-size: clamp(0.75rem, 1.8vw, 0.85rem); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-secondary);">Scroll</span>
-                    <div style="width: 2px; height: 40px; background: linear-gradient(180deg, var(--ku-crimson) 0%, transparent 100%); animation: scrollIndicator 2s ease-in-out infinite;"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<style>
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes float {
-    0%, 100% {
-        transform: translate(0, 0) scale(1);
-    }
-    33% {
-        transform: translate(30px, -30px) scale(1.1);
-    }
-    66% {
-        transform: translate(-20px, 20px) scale(0.9);
-    }
-}
-
-/* 모바일에서 blur 효과 최적화 (성능 향상) */
-@media (max-width: 768px) {
-    .hero-section > div[style*="filter: blur"],
-    .contact-section > div[style*="filter: blur"],
-    .promise-section > div[style*="filter: blur"],
-    .schedule-section > div[style*="filter: blur"],
-    .minutes-section > div[style*="filter: blur"] {
-        filter: blur(40px) !important;
-        opacity: 0.6 !important;
-    }
-
-    /* 모바일에서 float 애니메이션 제거 */
-    .hero-section > div[style*="animation"],
-    .contact-section > div[style*="animation"] {
-        animation: none !important;
-    }
-}
-
-@keyframes pulse {
-    0%, 100% {
-        opacity: 1;
-        transform: scale(1);
-    }
-    50% {
-        opacity: 0.5;
-        transform: scale(0.8);
-    }
-}
-
-@keyframes scrollIndicator {
-    0%, 100% {
-        transform: translateY(0);
-        opacity: 1;
-    }
-    50% {
-        transform: translateY(10px);
-        opacity: 0.3;
-    }
-}
-
-</style>
+{% endif %}
 
 {% if nav_visible.promises %}
-<!-- 공약 현황 섹션 -->
-<section class="promise-section" style="padding: clamp(80px, 15vw, 140px) 0; background: var(--bg-primary); position: relative; overflow: hidden;">
-    <div class="container" style="position: relative; z-index: 2;">
-        <!-- 섹션 헤더 -->
-        <div style="text-align: center; margin-bottom: clamp(48px, 8vw, 72px);">
-            <div style="display: inline-block; padding: 8px 20px; background: rgba(150, 26, 50, 0.08); border-radius: 100px; margin-bottom: 20px;">
-                <span style="font-size: clamp(0.7rem, 1.5vw, 0.8rem); font-weight: 700; color: var(--ku-crimson); letter-spacing: 0.1em; text-transform: uppercase;">Our Promise</span>
-            </div>
-            <h2 style="font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; line-height: 1.2; margin-bottom: 16px; color: var(--text-primary); letter-spacing: -0.03em;">
-                학우들과의 약속,<br>
-                <span style="background: linear-gradient(135deg, var(--ku-crimson) 0%, #b02a44 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">실천으로 증명</span>하겠습니다.
-            </h2>
-            <p style="font-size: clamp(1rem, 2.3vw, 1.25rem); color: var(--text-secondary); max-width: 700px; margin: 0 auto; line-height: 1.7; font-weight: 500;">
-                투명한 공약 이행 시스템을 통해<br class="show-mobile"> 여러분의 평범한 하루를 비범하게 바꾸고 있습니다.
-            </p>
+<section class="home-promise">
+    <div class="container">
+        <div class="home-head">
+            <h2>공약 이행률</h2>
+            <a href="{{ url_for('promises') }}">전체 공약 보기</a>
         </div>
-
-        <!-- 공약 진행률 카드 -->
-        <div class="apple-card" style="max-width: 900px; margin: 0 auto; padding: clamp(40px, 8vw, 72px); background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(245,245,247,0.9) 100%); backdrop-filter: blur(20px); border: 1px solid rgba(150, 26, 50, 0.1); box-shadow: 0 20px 60px rgba(150, 26, 50, 0.08), 0 0 0 1px rgba(255,255,255,0.5) inset; position: relative; overflow: hidden;">
-            <!-- 배경 장식 -->
-            <div style="position: absolute; top: -50%; right: -20%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(150, 26, 50, 0.05) 0%, transparent 70%); border-radius: 50%; filter: blur(60px);"></div>
-
-            <div style="display: flex; align-items: center; gap: clamp(40px, 8vw, 80px); flex-wrap: wrap; justify-content: center; position: relative; z-index: 2;">
-                <!-- 진행률 원형 그래프 -->
-                <div style="position: relative; width: clamp(200px, 40vw, 280px); height: clamp(200px, 40vw, 280px); flex-shrink: 0;">
-                    <svg viewBox="0 0 36 36" style="transform: rotate(-90deg); width: 100%; height: 100%; filter: drop-shadow(0 8px 24px rgba(150, 26, 50, 0.15));">
-                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(150, 26, 50, 0.08)" stroke-width="2.5" />
-                        <path class="progress-ring" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="url(#crimsonGradient)" stroke-width="3" stroke-dasharray="0, 100" stroke-linecap="round" style="transition: stroke-dasharray 1.5s cubic-bezier(0.4, 0, 0.2, 1) 0.3s;" />
-                        <defs>
-                            <linearGradient id="crimsonGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" style="stop-color: var(--ku-crimson); stop-opacity: 1" />
-                                <stop offset="100%" style="stop-color: #b02a44; stop-opacity: 1" />
-                            </linearGradient>
-                        </defs>
-                    </svg>
-                    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-                        <span class="promise-percentage" style="font-size: clamp(2.5rem, 8vw, 4rem); font-weight: 900; background: linear-gradient(135deg, var(--ku-crimson) 0%, #b02a44 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1;">0%</span>
-                        <span style="font-size: clamp(0.75rem, 1.8vw, 0.95rem); color: var(--text-secondary); font-weight: 700; letter-spacing: 0.1em; margin-top: 8px;">ACHIEVED</span>
-                    </div>
-                </div>
-
-                <!-- 설명 텍스트 -->
-                <div style="flex: 1; min-width: 320px; text-align: center;">
-                    <div style="background: rgba(150, 26, 50, 0.05); padding: clamp(28px, 6vw, 40px); border-radius: 20px; border: 1px solid rgba(150, 26, 50, 0.08);">
-                        <p style="font-size: clamp(1.15rem, 2.8vw, 1.5rem); color: var(--text-primary); line-height: 1.7; font-weight: 600; margin-bottom: 24px;">
-                            "우리의 약속은 숫자가 아닌,<br>
-                            <span style="color: var(--ku-crimson); font-weight: 800;">학우 여러분의 일상</span>을<br class="show-mobile"> 변화시키는 실천입니다."
-                        </p>
-                        <a href="{{ url_for('promises') }}" style="display: inline-flex; align-items: center; gap: 8px; color: var(--ku-crimson); font-weight: 700; text-decoration: none; font-size: clamp(1rem, 2.2vw, 1.15rem); padding: 12px 24px; background: rgba(150, 26, 50, 0.08); border-radius: 10px; transition: all 0.3s;"
-                           onmouseover="this.style.background='rgba(150, 26, 50, 0.12)'; this.style.transform='translateX(4px)';"
-                           onmouseout="this.style.background='rgba(150, 26, 50, 0.08)'; this.style.transform='translateX(0)';">
-                            전체 공약 현황 확인
-                            <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
-                                <path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                            </svg>
-                        </a>
-                    </div>
-                </div>
-            </div>
+        <p class="home-rate">{{ promise_rate }}<span>%</span></p>
+        <div class="home-rate-bar" role="progressbar" aria-valuenow="{{ promise_rate }}" aria-valuemin="0" aria-valuemax="100" aria-label="공약 이행률">
+            <div style="width: {{ promise_rate }}%"></div>
         </div>
+    </div>
+    {{ wave() }}
+</section>
+{% endif %}
+
+<section class="home-section">
+    <div class="container">
+        <nav class="home-links" aria-label="바로가기">
+            {% if nav_visible.meeting_room %}<a href="{{ url_for('meeting_room') }}"><strong>회의실 대관</strong><span>회의실 4곳 예약과 취소</span></a>{% endif %}
+            {% if nav_visible.organization %}<a href="{{ url_for('organization') }}"><strong>조직도</strong><span>총학생회 구성원</span></a>{% endif %}
+            {% if nav_visible.regulations %}<a href="{{ url_for('regulations') }}"><strong>학생회칙</strong><span>각 단위 회칙 PDF</span></a>{% endif %}
+            {% if nav_visible.archive %}<a href="{{ url_for('archive') }}"><strong>아카이브</strong><span>활동 사진</span></a>{% endif %}
+        </nav>
     </div>
 </section>
 
+{% if banners|length > 1 %}
 <script>
-// 공약 진행률 애니메이션
-document.addEventListener('DOMContentLoaded', function() {
-    const promiseRate = {{ promise_rate }};
-    const progressRing = document.querySelector('.progress-ring');
-    const percentageText = document.querySelector('.promise-percentage');
+(function () {
+    const carousel = document.querySelector('.banner-carousel');
+    const slides = carousel.querySelector('.banner-slides');
+    const dots = carousel.querySelectorAll('.banner-dot');
+    const total = dots.length;
+    let index = 0;
+    let timer;
 
-    // 페이지 로드 시 또는 스크롤 시 애니메이션 실행
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                setTimeout(() => {
-                    if (progressRing) {
-                        progressRing.style.strokeDasharray = `${promiseRate}, 100`;
-                    }
-
-                    // 숫자 카운트업 애니메이션
-                    let currentRate = 0;
-                    const increment = promiseRate / 60; // 60 프레임으로 나눔
-                    const counter = setInterval(() => {
-                        currentRate += increment;
-                        if (currentRate >= promiseRate) {
-                            currentRate = promiseRate;
-                            clearInterval(counter);
-                        }
-                        if (percentageText) {
-                            percentageText.textContent = Math.round(currentRate) + '%';
-                        }
-                    }, 25);
-                }, 300);
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.3 });
-
-    const promiseSection = document.querySelector('.promise-section');
-    if (promiseSection) {
-        observer.observe(promiseSection);
+    function show(next) {
+        index = (next + total) % total;
+        slides.style.transform = `translateX(-${index * 100}%)`;
+        dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
     }
-});
+    function stop() { clearInterval(timer); }
+    function start() { stop(); timer = setInterval(() => show(index + 1), 5000); }
+
+    carousel.querySelector('.banner-prev').addEventListener('click', () => { show(index - 1); start(); });
+    carousel.querySelector('.banner-next').addEventListener('click', () => { show(index + 1); start(); });
+    dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); start(); }));
+    carousel.addEventListener('mouseenter', stop);
+    carousel.addEventListener('mouseleave', start);
+    start();
+})();
 </script>
 {% endif %}
-
-{% if nav_visible.schedule %}
-<!-- 다가오는 일정 섹션 -->
-<section class="schedule-section" style="padding: clamp(80px, 15vw, 140px) 0; background: linear-gradient(180deg, #f5f5f7 0%, #ffffff 100%); position: relative; overflow: hidden;">
-    <!-- 배경 장식 -->
-    <div style="position: absolute; top: 20%; left: -10%; width: clamp(200px, 40vw, 500px); height: clamp(200px, 40vw, 500px); background: radial-gradient(circle, rgba(150, 26, 50, 0.04) 0%, transparent 70%); border-radius: 50%; filter: blur(60px);"></div>
-
-    <div class="container" style="position: relative; z-index: 2;">
-        <!-- 섹션 헤더 -->
-        <div style="margin-bottom: clamp(40px, 8vw, 56px); text-align: center;">
-            <div style="display: inline-block; padding: 6px 16px; background: rgba(150, 26, 50, 0.08); border-radius: 100px; margin-bottom: 16px;">
-                <span style="font-size: clamp(0.7rem, 1.5vw, 0.75rem); font-weight: 700; color: var(--ku-crimson); letter-spacing: 0.1em; text-transform: uppercase;">Upcoming Events</span>
-            </div>
-            <h2 style="font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; color: var(--text-primary); letter-spacing: -0.03em; margin-bottom: 12px;">
-                다가오는 <span style="background: linear-gradient(135deg, var(--ku-crimson) 0%, #b02a44 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">일정</span>
-            </h2>
-            <p style="font-size: clamp(1rem, 2.3vw, 1.2rem); color: var(--text-secondary); max-width: 600px; margin: 0 auto 24px; line-height: 1.7; font-weight: 500;">
-                학생회의 주요 행사와 일정을 확인하세요
-            </p>
-            <a href="{{ url_for('schedule') }}" style="display: inline-flex; align-items: center; gap: 6px; color: var(--ku-crimson); text-decoration: none; font-weight: 700; font-size: clamp(0.95rem, 2vw, 1.05rem); padding: 10px 20px; background: rgba(150, 26, 50, 0.06); border-radius: 10px; transition: all 0.3s;"
-               onmouseover="this.style.background='rgba(150, 26, 50, 0.1)'; this.style.transform='translateX(4px)';"
-               onmouseout="this.style.background='rgba(150, 26, 50, 0.06)'; this.style.transform='translateX(0)';">
-                전체 보기
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
-            </a>
-        </div>
-
-        <!-- 일정 카드 그리드 -->
-        <div style="display: grid; grid-template-columns: 1fr; gap: clamp(16px, 3vw, 20px); max-width: 900px; margin: 0 auto;">
-            {% for schedule in upcoming_schedules %}
-            <div class="apple-card schedule-card" style="display: flex; gap: clamp(20px, 4vw, 28px); align-items: center; padding: clamp(24px, 5vw, 32px); background: white; border: 1px solid rgba(0,0,0,0.06); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; position: relative; overflow: hidden;"
-                 onmouseover="this.style.transform='translateY(-4px) scale(1.01)'; this.style.boxShadow='0 20px 40px rgba(150, 26, 50, 0.12)'; this.style.borderColor='rgba(150, 26, 50, 0.2)';"
-                 onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.04)'; this.style.borderColor='rgba(0,0,0,0.06)';">
-                <!-- 좌측 날짜 배지 -->
-                <div style="background: linear-gradient(135deg, var(--ku-crimson) 0%, #b02a44 100%); color: white; width: clamp(80px, 16vw, 96px); height: clamp(80px, 16vw, 96px); border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 8px 24px rgba(150, 26, 50, 0.25); position: relative; overflow: hidden;">
-                    <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.1) 100%);"></div>
-                    <span style="font-size: clamp(1.6rem, 4vw, 2rem); font-weight: 900; line-height: 1; position: relative; z-index: 2;">{{ schedule.start_date.strftime('%d') }}</span>
-                    <span style="font-size: clamp(0.8rem, 1.8vw, 0.95rem); font-weight: 700; margin-top: 4px; opacity: 0.95; position: relative; z-index: 2; text-transform: uppercase;">{{ schedule.start_date.strftime('%b') }}</span>
-                </div>
-
-                <!-- 우측 내용 -->
-                <div style="flex: 1; min-width: 0;">
-                    <h3 style="font-size: clamp(1.15rem, 2.8vw, 1.5rem); font-weight: 800; margin-bottom: 10px; word-break: keep-all; color: var(--text-primary); letter-spacing: -0.01em;">{{ schedule.title }}</h3>
-                    <div style="display: flex; gap: clamp(12px, 3vw, 16px); flex-wrap: wrap; align-items: center;">
-                        <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: clamp(0.9rem, 2vw, 1rem); font-weight: 600;">
-                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                                <path d="M8 14C11.3137 14 14 11.3137 14 8C14 4.68629 11.3137 2 8 2C4.68629 2 2 4.68629 2 8C2 11.3137 4.68629 14 8 14Z" stroke="currentColor" stroke-width="1.5"/>
-                                <path d="M8 4V8L11 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                            </svg>
-                            {{ schedule.start_date.strftime('%H:%M') }}
-                        </span>
-                        <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: clamp(0.9rem, 2vw, 1rem); font-weight: 600;">
-                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                                <path d="M8 14C11.3137 14 14 11.3137 14 8C14 4.68629 11.3137 2 8 2C4.68629 2 2 4.68629 2 8C2 11.3137 4.68629 14 8 14Z" stroke="currentColor" stroke-width="1.5"/>
-                                <path d="M8 6V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                                <circle cx="8" cy="10" r="0.75" fill="currentColor"/>
-                            </svg>
-                            {{ schedule.location }}
-                        </span>
-                    </div>
-                </div>
-
-                <!-- 호버 인디케이터 -->
-                <div style="position: absolute; right: clamp(20px, 4vw, 28px); top: 50%; transform: translateY(-50%); opacity: 0; transition: all 0.3s;"
-                     onmouseenter="event.target.style.opacity='1'; event.target.style.transform='translateY(-50%) translateX(4px)';">
-                    <svg width="24" height="24" viewBox="0 0 16 16" fill="none">
-                        <path d="M6 12L10 8L6 4" stroke="var(--ku-crimson)" stroke-width="2.5" stroke-linecap="round"/>
-                    </svg>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-
-        <!-- 더 많은 일정 표시 -->
-        <div style="margin-top: clamp(32px, 6vw, 48px); text-align: center;">
-            <div style="display: inline-flex; align-items: center; gap: 12px; padding: 16px 32px; background: rgba(150, 26, 50, 0.04); border-radius: 16px; border: 1px dashed rgba(150, 26, 50, 0.2);">
-                <svg width="6" height="6" viewBox="0 0 6 6" fill="var(--ku-crimson)">
-                    <circle cx="3" cy="3" r="3"/>
-                </svg>
-                <svg width="6" height="6" viewBox="0 0 6 6" fill="var(--ku-crimson)">
-                    <circle cx="3" cy="3" r="3"/>
-                </svg>
-                <svg width="6" height="6" viewBox="0 0 6 6" fill="var(--ku-crimson)">
-                    <circle cx="3" cy="3" r="3"/>
-                </svg>
-                <span style="font-size: clamp(0.9rem, 2vw, 1rem); color: var(--ku-crimson); font-weight: 700;">더 많은 일정이 있습니다</span>
-                <svg width="6" height="6" viewBox="0 0 6 6" fill="var(--ku-crimson)">
-                    <circle cx="3" cy="3" r="3"/>
-                </svg>
-                <svg width="6" height="6" viewBox="0 0 6 6" fill="var(--ku-crimson)">
-                    <circle cx="3" cy="3" r="3"/>
-                </svg>
-                <svg width="6" height="6" viewBox="0 0 6 6" fill="var(--ku-crimson)">
-                    <circle cx="3" cy="3" r="3"/>
-                </svg>
-            </div>
-        </div>
-    </div>
-</section>
-{% endif %}
-
-{% if nav_visible.minutes %}
-<!-- 회의록 섹션 -->
-<section class="minutes-section" style="padding: clamp(80px, 15vw, 140px) 0; background: white; position: relative; overflow: hidden;">
-    <!-- 배경 장식 -->
-    <div style="position: absolute; top: -10%; right: -15%; width: clamp(300px, 60vw, 600px); height: clamp(300px, 60vw, 600px); background: radial-gradient(circle, rgba(150, 26, 50, 0.03) 0%, transparent 70%); border-radius: 50%; filter: blur(80px);"></div>
-
-    <div class="container" style="position: relative; z-index: 2;">
-        <!-- 섹션 헤더 -->
-        <div style="margin-bottom: clamp(40px, 8vw, 56px); text-align: center;">
-            <div style="display: inline-block; padding: 6px 16px; background: rgba(150, 26, 50, 0.08); border-radius: 100px; margin-bottom: 16px;">
-                <span style="font-size: clamp(0.7rem, 1.5vw, 0.75rem); font-weight: 700; color: var(--ku-crimson); letter-spacing: 0.1em; text-transform: uppercase;">Meeting Records</span>
-            </div>
-            <h2 style="font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; color: var(--text-primary); letter-spacing: -0.03em; margin-bottom: 12px;">
-                투명한 학생 사회를<br class="show-mobile">
-                <span style="background: linear-gradient(135deg, var(--ku-crimson) 0%, #b02a44 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">위한 기록</span>
-            </h2>
-            <p style="font-size: clamp(1rem, 2.3vw, 1.2rem); color: var(--text-secondary); max-width: 600px; margin: 0 auto 24px; line-height: 1.7; font-weight: 500;">
-                모든 회의록을 투명하게 공개합니다
-            </p>
-            <a href="{{ url_for('minutes') }}" style="display: inline-flex; align-items: center; gap: 6px; color: var(--ku-crimson); text-decoration: none; font-weight: 700; font-size: clamp(0.95rem, 2vw, 1.05rem); padding: 10px 20px; background: rgba(150, 26, 50, 0.06); border-radius: 10px; transition: all 0.3s;"
-               onmouseover="this.style.background='rgba(150, 26, 50, 0.1)'; this.style.transform='translateX(4px)';"
-               onmouseout="this.style.background='rgba(150, 26, 50, 0.06)'; this.style.transform='translateX(0)';">
-                전체 보기
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
-            </a>
-        </div>
-
-        <!-- 회의록 카드 그리드 -->
-        <div style="display: grid; grid-template-columns: 1fr; gap: clamp(16px, 3vw, 20px); max-width: 900px; margin: 0 auto;">
-            {% for minute in recent_minutes %}
-            <a href="{{ url_for('minute_detail', minute_id=minute.id) }}" class="apple-card minute-card" style="text-decoration: none; color: inherit; padding: clamp(28px, 6vw, 40px); background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%); border: 1px solid rgba(0,0,0,0.06); transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; display: block;"
-               onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 20px 40px rgba(150, 26, 50, 0.12)'; this.style.borderColor='rgba(150, 26, 50, 0.15)';"
-               onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.04)'; this.style.borderColor='rgba(0,0,0,0.06)';">
-                <!-- 좌측 강조 바 -->
-                <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, var(--ku-crimson) 0%, #b02a44 100%); transform: scaleY(0); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: bottom;"
-                     onmouseenter="this.style.transform='scaleY(1)';">
-                </div>
-
-                <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
-                    <div style="flex: 1; min-width: 200px;">
-                        <!-- 회의 유형 배지 -->
-                        <div style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, rgba(150, 26, 50, 0.1) 0%, rgba(150, 26, 50, 0.06) 100%); color: var(--ku-crimson); padding: 8px 18px; border-radius: 100px; font-size: clamp(0.8rem, 1.9vw, 0.9rem); font-weight: 800; margin-bottom: 16px; border: 1px solid rgba(150, 26, 50, 0.15);">
-                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                                <path d="M2 4H14M2 8H14M2 12H14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                            </svg>
-                            {{ minute.meeting_type }}
-                        </div>
-
-                        <!-- 회의록 제목 -->
-                        <h3 style="font-size: clamp(1.2rem, 3vw, 1.6rem); font-weight: 800; margin-bottom: 12px; word-break: keep-all; color: var(--text-primary); letter-spacing: -0.02em; line-height: 1.4;">{{ minute.title }}</h3>
-
-                        <!-- 날짜 및 메타 정보 -->
-                        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                            <span style="display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: clamp(0.9rem, 2vw, 1rem); font-weight: 600;">
-                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                                    <rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/>
-                                    <path d="M2 6H14" stroke="currentColor" stroke-width="1.5"/>
-                                    <path d="M5 2V4M11 2V4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                                </svg>
-                                {{ minute.meeting_date.strftime('%Y년 %m월 %d일') }}
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- 우측 화살표 아이콘 -->
-                    <div style="flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: rgba(150, 26, 50, 0.06); display: flex; align-items: center; justify-content: center; transition: all 0.3s;"
-                         onmouseenter="this.style.background='rgba(150, 26, 50, 0.12)'; this.style.transform='scale(1.1)';"
-                         onmouseleave="this.style.background='rgba(150, 26, 50, 0.06)'; this.style.transform='scale(1)';">
-                        <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
-                            <path d="M6 12L10 8L6 4" stroke="var(--ku-crimson)" stroke-width="2.5" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                </div>
-            </a>
-            {% endfor %}
-        </div>
-
-        <!-- 더 많은 회의록 표시 -->
-        <div style="margin-top: clamp(32px, 6vw, 48px); text-align: center;">
-            <div style="display: inline-flex; align-items: center; gap: 12px; padding: 16px 32px; background: rgba(150, 26, 50, 0.04); border-radius: 16px; border: 1px dashed rgba(150, 26, 50, 0.2);">
-                <svg width="6" height="6" viewBox="0 0 6 6" fill="var(--ku-crimson)">
-                    <circle cx="3" cy="3" r="3"/>
-                </svg>
-                <svg width="6" height="6" viewBox="0 0 6 6" fill="var(--ku-crimson)">
-                    <circle cx="3" cy="3" r="3"/>
-                </svg>
-                <svg width="6" height="6" viewBox="0 0 6 6" fill="var(--ku-crimson)">
-                    <circle cx="3" cy="3" r="3"/>
-                </svg>
-                <span style="font-size: clamp(0.9rem, 2vw, 1rem); color: var(--ku-crimson); font-weight: 700;">더 많은 회의록이 있습니다</span>
-                <svg width="6" height="6" viewBox="0 0 6 6" fill="var(--ku-crimson)">
-                    <circle cx="3" cy="3" r="3"/>
-                </svg>
-                <svg width="6" height="6" viewBox="0 0 6 6" fill="var(--ku-crimson)">
-                    <circle cx="3" cy="3" r="3"/>
-                </svg>
-                <svg width="6" height="6" viewBox="0 0 6 6" fill="var(--ku-crimson)">
-                    <circle cx="3" cy="3" r="3"/>
-                </svg>
-            </div>
-        </div>
-    </div>
-</section>
-{% endif %}
-
-<!-- 연락 정보 섹션 (Connect With Us) -->
-<section class="contact-section" style="padding: clamp(120px, 22vw, 200px) 0; background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 50%, #f5f5f7 100%); color: var(--text-primary); position: relative; overflow: hidden;">
-    <!-- 배경 장식 요소들 - 고려대 테마 (애니메이션 최적화) -->
-    <div style="position: absolute; top: -10%; right: -5%; width: clamp(400px, 70vw, 800px); height: clamp(400px, 70vw, 800px); background: radial-gradient(circle, rgba(150, 26, 50, 0.08) 0%, transparent 70%); border-radius: 50%; filter: blur(100px); will-change: transform; animation: float 30s ease-in-out infinite;"></div>
-    <div style="position: absolute; bottom: -15%; left: -8%; width: clamp(500px, 80vw, 900px); height: clamp(500px, 80vw, 900px); background: radial-gradient(circle, rgba(150, 26, 50, 0.06) 0%, transparent 70%); border-radius: 50%; filter: blur(120px); will-change: transform; animation: float 35s ease-in-out infinite reverse;"></div>
-
-    <div class="container" style="position: relative; z-index: 20;">
-        <!-- 헤더 -->
-        <div style="text-align: center; margin-bottom: clamp(64px, 12vw, 96px);">
-            <div class="connect-badge" style="display: inline-flex; align-items: center; gap: 12px; padding: 14px 32px; background: linear-gradient(135deg, var(--ku-crimson) 0%, #b02a44 100%); backdrop-filter: blur(10px); border-radius: 100px; margin-bottom: 36px; border: 2px solid rgba(150, 26, 50, 0.3); box-shadow: 0 8px 32px rgba(150, 26, 50, 0.25); opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out;">
-                <div style="width: 10px; height: 10px; background: white; border-radius: 50%; animation: pulse 2s ease-in-out infinite;"></div>
-                <span style="font-size: clamp(0.8rem, 1.8vw, 0.95rem); font-weight: 800; color: white; letter-spacing: 0.15em; text-transform: uppercase;">Connect With Us</span>
-            </div>
-
-            <h2 class="connect-title" style="font-size: clamp(3rem, 8vw, 6rem); font-weight: 900; margin-bottom: clamp(24px, 5vw, 40px); letter-spacing: -0.04em; line-height: 1; background: linear-gradient(135deg, var(--ku-crimson) 0%, #b02a44 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out;">
-                함께 만드는<br>
-                더 나은 내일
-            </h2>
-
-            <p class="connect-description" style="font-size: clamp(1.15rem, 3vw, 1.6rem); color: var(--text-secondary); max-width: 750px; margin: 0 auto; line-height: 1.7; font-weight: 600; opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out;">
-                제38대 총학생회 '비범'은<br class="show-mobile">
-                <span style="color: var(--ku-crimson); font-weight: 800;">언제나 여러분의 목소리</span>를 기다립니다
-            </p>
-        </div>
-
-        <!-- CTA 섹션 -->
-        <div class="connect-cta" style="text-align: center; max-width: 1200px; margin: 0 auto; padding: clamp(48px, 10vw, 72px); background: linear-gradient(135deg, rgba(150, 26, 50, 0.08) 0%, rgba(150, 26, 50, 0.04) 100%); border-radius: 32px; border: 2px solid rgba(150, 26, 50, 0.15); position: relative; overflow: hidden; opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out;">
-            <!-- 배경 패턴 -->
-            <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-image: radial-gradient(circle, rgba(150, 26, 50, 0.05) 1px, transparent 1px); background-size: 20px 20px; opacity: 0.5;"></div>
-
-            <div style="position: relative; z-index: 2;">
-                <h3 style="font-size: clamp(1.8rem, 4.5vw, 2.8rem); font-weight: 900; margin-bottom: 20px; background: linear-gradient(135deg, var(--ku-crimson) 0%, #b02a44 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: -0.02em;">
-                    여러분의 목소리가<br class="show-mobile"> 변화를 만듭니다
-                </h3>
-                <p style="font-size: clamp(1.05rem, 2.5vw, 1.3rem); color: var(--text-secondary); margin: 0 auto clamp(32px, 6vw, 44px); line-height: 1.8; font-weight: 600; max-width: 650px;">
-                    제안, 문의, 건의사항 등<br class="show-mobile"> 무엇이든 편하게 말씀해 주세요.<br>
-                    <span style="color: var(--ku-crimson); font-weight: 800;">총학생회가 함께 고민하겠습니다.</span>
-                </p>
-
-                <!-- 통계 배지들 -->
-                <div style="display: flex; gap: clamp(16px, 3vw, 24px); justify-content: center; flex-wrap: wrap;">
-                    <div style="flex: 1; min-width: clamp(160px, 28vw, 200px); max-width: 220px; padding: 16px 28px; background: white; border-radius: 16px; box-shadow: 0 4px 16px rgba(150, 26, 50, 0.1); border: 1px solid rgba(150, 26, 50, 0.1);">
-                        <div style="font-size: clamp(1.4rem, 3.5vw, 2rem); font-weight: 900; color: var(--ku-crimson); margin-bottom: 4px;">24/7</div>
-                        <div style="font-size: clamp(0.85rem, 2vw, 0.95rem); color: var(--text-secondary); font-weight: 700; white-space: nowrap;">언제나 열려있어요</div>
-                    </div>
-                    <div style="flex: 1; min-width: clamp(160px, 28vw, 200px); max-width: 220px; padding: 16px 28px; background: white; border-radius: 16px; box-shadow: 0 4px 16px rgba(150, 26, 50, 0.1); border: 1px solid rgba(150, 26, 50, 0.1);">
-                        <div style="font-size: clamp(1.4rem, 3.5vw, 2rem); font-weight: 900; color: var(--ku-crimson); margin-bottom: 4px;">100%</div>
-                        <div style="font-size: clamp(0.85rem, 2vw, 0.95rem); color: var(--text-secondary); font-weight: 700; white-space: nowrap;">투명한 소통</div>
-                    </div>
-                    <div style="flex: 1; min-width: clamp(160px, 28vw, 200px); max-width: 220px; padding: 16px 28px; background: white; border-radius: 16px; box-shadow: 0 4px 16px rgba(150, 26, 50, 0.1); border: 1px solid rgba(150, 26, 50, 0.1);">
-                        <div style="font-size: clamp(1.4rem, 3.5vw, 2rem); font-weight: 900; color: var(--ku-crimson); margin-bottom: 4px;">∞</div>
-                        <div style="font-size: clamp(0.85rem, 2vw, 0.95rem); color: var(--text-secondary); font-weight: 700; white-space: nowrap;">무한한 가능성</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<script>
-// KOREA UNIV. 텍스트 애니메이션을 스크롤 시 시작
-document.addEventListener('DOMContentLoaded', function() {
-    // Connect With Us 요소들
-    const connectBadge = document.querySelector('.connect-badge');
-    const connectTitle = document.querySelector('.connect-title');
-    const connectDescription = document.querySelector('.connect-description');
-    const connectCta = document.querySelector('.connect-cta');
-
-    // 모바일 감지 (768px 이하)
-    const isMobile = window.innerWidth <= 768;
-
-    if (isMobile) {
-        // 모바일: Intersection Observer로 섹션이 보일 때 즉시 표시
-        const mobileObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    // Connect With Us 요소들을 짧은 딜레이로 순차 표시
-                    if (connectBadge) {
-                        connectBadge.style.opacity = '1';
-                        connectBadge.style.transform = 'translateY(0)';
-                    }
-                    setTimeout(() => {
-                        if (connectTitle) {
-                            connectTitle.style.opacity = '1';
-                            connectTitle.style.transform = 'translateY(0)';
-                        }
-                    }, 100);
-                    setTimeout(() => {
-                        if (connectDescription) {
-                            connectDescription.style.opacity = '1';
-                            connectDescription.style.transform = 'translateY(0)';
-                        }
-                    }, 200);
-                    setTimeout(() => {
-                        if (connectCta) {
-                            connectCta.style.opacity = '1';
-                            connectCta.style.transform = 'translateY(0)';
-                        }
-                    }, 400);
-                    mobileObserver.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.1 });
-
-        const contactSection = document.querySelector('.contact-section');
-        if (contactSection) {
-            mobileObserver.observe(contactSection);
-        }
-    } else {
-        // PC/태블릿: 애니메이션 없이 요소 표시
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    if (connectBadge) {
-                        connectBadge.style.opacity = '1';
-                        connectBadge.style.transform = 'translateY(0)';
-                    }
-                    if (connectTitle) {
-                        connectTitle.style.opacity = '1';
-                        connectTitle.style.transform = 'translateY(0)';
-                    }
-                    if (connectDescription) {
-                        connectDescription.style.opacity = '1';
-                        connectDescription.style.transform = 'translateY(0)';
-                    }
-                    if (connectCta) {
-                        connectCta.style.opacity = '1';
-                        connectCta.style.transform = 'translateY(0)';
-                    }
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.2 });
-
-        const contactSection = document.querySelector('.contact-section');
-        if (contactSection) {
-            observer.observe(contactSection);
-        }
-    }
-});
-</script>
-
 {% endblock %}

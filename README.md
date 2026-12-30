@@ -1,17 +1,16 @@
-# 고려대학교 38대 총학생회 웹사이트
+# 고려대학교 세종캠퍼스 제39대 총학생회 FLOW 웹사이트
 
-고려대학교 38대 총학생회의 공식 웹사이트입니다. 학생회의 일정, 조직도, 공약 이행 현황, 회의록, 회칙, 교내 프로그램 정보 등을 학우들에게 투명하게 공개하고 관리할 수 있는 플랫폼입니다.
+고려대학교 세종캠퍼스 제39대 총학생회 FLOW의 공식 웹사이트입니다. 학생회의 일정, 조직도, 공약 이행 현황, 회의록, 회칙 등을 학우들에게 투명하게 공개하고 관리할 수 있는 플랫폼입니다.
 
 ## 주요 기능
 
 ### 학우 대상 기능
-- **홈페이지**: 최근 일정, 공약 이행률, 교내 프로그램 한눈에 보기
+- **홈페이지**: 최근 일정, 공약 이행률을 한눈에 보기
 - **일정**: 학생회 주요 일정 확인
-- **조직도**: 38대 총학생회 임원진 소개
+- **조직도**: 제39대 총학생회 임원진 소개
 - **공약**: 공약 목록 및 이행률 조회, 공약별 상세 정보 및 진행 상황
 - **회의록**: 학생회 회의 내용 투명 공개
 - **회칙**: 각 단위 회칙 열람
-- **교내 프로그램**: 다양한 교내 프로그램 정보 공유
 
 ### 관리자 기능
 - **관리자 인증**: 안전한 로그인 시스템
@@ -20,7 +19,6 @@
 - **공약 관리**: 공약 추가, 수정, 이행률 업데이트, 진행 상황 추가
 - **회의록 관리**: 회의록 작성, 수정, 삭제
 - **회칙 관리**: 회칙 등록 및 수정
-- **프로그램 관리**: 교내 프로그램 정보 관리
 
 ## 디자인 특징
 
@@ -112,7 +110,6 @@ flask --app app run
     ├── minutes.html       # 회의록 목록
     ├── minute_detail.html # 회의록 상세
     ├── regulations.html   # 회칙 페이지
-    ├── programs.html      # 프로그램 페이지
     └── admin/             # 관리자 페이지
         ├── login.html
         ├── dashboard.html
@@ -123,7 +120,6 @@ flask --app app run
         ├── promise_progress_form.html
         ├── minutes.html
         ├── minute_form.html
-        ├── programs.html
         ├── program_form.html
         ├── organization.html
         ├── organization_form.html
@@ -142,7 +138,6 @@ flask --app app run
 - **일정 추가**: 관리자 대시보드 > 일정 관리 > 일정 추가
 - **공약 관리**: 공약 추가 후 진행 상황 업데이트 가능
 - **회의록 작성**: 회의 후 상세 내용 기록
-- **프로그램 등록**: 교내 프로그램 정보 입력 및 활성화/비활성화
 
 ### 보안 주의사항
 - 기본 관리자 비밀번호는 반드시 변경하세요
@@ -169,9 +164,6 @@ flask --app app run
 ### Regulation (회칙)
 - category, title, content, file_url, order
 
-### Program (교내 프로그램)
-- title, category, description, organizer, target, start_date, end_date, application_start, application_end, location, link, image_url, is_active
-
 ### Organization (조직도)
 - name, position, department, major, student_id, phone, email, photo_url, order
 
@@ -194,6 +186,17 @@ SECRET_KEY=your-secret-key-here
 FLASK_ENV=development
 \`\`\`
 
+## 임기 교체 (데이터 초기화)
+
+`.env`에 Supabase 키가 있는 컴퓨터에서 실행합니다. 자세한 내용은 스크립트 상단 설명을 참고하세요.
+
+```bash
+python reset_for_new_term.py            # 미리보기 (삭제 없음)
+python reset_for_new_term.py --execute  # 백업 후 삭제
+```
+
+주의: `seed_data.py`, `seed_to_supabase.py`는 38대 데이터를 다시 넣으므로 실행하지 마세요.
+
 ## 배포
 
 ### 운영 환경 체크리스트
@@ -212,14 +215,14 @@ FLASK_ENV=development
 
 ## 라이선스
 
-이 프로젝트는 고려대학교 38대 총학생회를 위해 제작되었습니다.
+이 프로젝트는 고려대학교 세종캠퍼스 제39대 총학생회 FLOW를 위해 제작되었습니다.
 
 ## 문의
 
-고려대학교 38대 총학생회
+고려대학교 세종캠퍼스 제39대 총학생회 FLOW
 - 이메일: student@korea.ac.kr
 - 전화: 02-XXXX-XXXX
 
 ---
 
-© 2025 고려대학교 38대 총학생회. All rights reserved.
+© 2027 고려대학교 세종캠퍼스 제39대 총학생회 FLOW. All rights reserved.

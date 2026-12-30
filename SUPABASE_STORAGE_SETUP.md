@@ -79,7 +79,6 @@ python migrate_files_to_storage.py
      - `banners/` - 배너 이미지
      - `regulations/` - 회칙 PDF 파일
      - `archives/` - 아카이브 이미지
-     - `programs/` - 프로그램 이미지
      - `profiles/` - 조직도 멤버 사진
      - `minutes/` - 회의록 파일
 
@@ -104,7 +103,6 @@ python migrate_files_to_storage.py
 
 - ✅ **배너 관리**: 배너 이미지 → `uploads/banners/`
 - ✅ **회칙 관리**: PDF 파일 → `uploads/regulations/`
-- ✅ **프로그램 관리**: 프로그램 이미지 → `uploads/programs/`
 - ✅ **조직도 관리**: 멤버 사진 → `uploads/profiles/`
 - ✅ **아카이브 관리**: 아카이브 이미지 → `uploads/archives/`
 - ✅ **회의록 관리**: 회의록 파일 → `uploads/minutes/`
@@ -116,7 +114,6 @@ python migrate_files_to_storage.py
 - 회칙 삭제 → PDF 파일도 삭제
 - 배너 삭제 → 이미지 파일도 삭제
 - 아카이브 삭제 → 연결된 모든 이미지 일괄 삭제
-- 프로그램 삭제 → 이미지 파일도 삭제
 - 조직도 멤버 삭제 → 사진 파일도 삭제
 - 회의록 삭제 → 파일도 삭제
 
@@ -185,7 +182,6 @@ Supabase Storage (uploads 버킷)
 ├── banners/          # 배너 이미지
 ├── regulations/      # 회칙 PDF 파일
 ├── archives/         # 아카이브 이미지
-├── programs/         # 프로그램 이미지
 ├── profiles/         # 조직도 멤버 사진
 └── minutes/          # 회의록 파일
 ```

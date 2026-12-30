@@ -1,197 +1,88 @@
 {% extends "base.html" %}
 
-{% block content %}
-<div class="container" style="padding-top: clamp(80px, 15vw, 120px); padding-bottom: clamp(60px, 12vw, 100px);">
-    <div style="text-align: center; margin-bottom: clamp(50px, 10vw, 80px);">
-        <h1 style="font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: clamp(24px, 5vw, 32px);">조직도</h1>
+{% block title %}조직도 - 고려대학교 세종캠퍼스 제39대 총학생회 FLOW{% endblock %}
 
-        <div class="tab-container">
-            <button onclick="switchView('simple')" id="tab-simple" class="tab-btn active">간략하게 보기</button>
-            <button onclick="switchView('detail')" id="tab-detail" class="tab-btn">상세하게 보기</button>
-        </div>
+{% block content %}
+{% from "_macros.html" import page_head with context %}
+{{ page_head('Organization', '조직도', '제39대 총학생회 구성원을 소개합니다') }}
+
+<div class="container org">
+    {% if departments %}
+    <div class="tab-container">
+        <button type="button" onclick="switchView('simple')" id="tab-simple" class="tab-btn active">간략하게 보기</button>
+        <button type="button" onclick="switchView('detail')" id="tab-detail" class="tab-btn">상세하게 보기</button>
     </div>
 
     <div id="view-simple">
-        <div style="margin-bottom: clamp(40px, 8vw, 60px);">
-            <h2 style="text-align: center; font-size: clamp(1.25rem, 3vw, 1.5rem); color: var(--ku-crimson); margin-bottom: clamp(28px, 5vw, 40px);">총학생회장단</h2>
-            <div style="display: flex; justify-content: center; gap: clamp(20px, 4vw, 32px); flex-wrap: wrap;">
-                {% for p in presidents %}
-                <div class="apple-card" style="width: 100%; max-width: 320px; text-align: center; padding: clamp(24px, 5vw, 32px);">
-                    <div style="font-weight: 700; color: var(--ku-crimson); font-size: clamp(0.8rem, 1.8vw, 0.9rem); margin-bottom: 12px;">{{ p.position }}</div>
-                    <div style="font-size: clamp(1.4rem, 3.5vw, 1.75rem); font-weight: 800; margin-bottom: 8px;">{{ p.name }}</div>
-                    <div style="color: var(--text-secondary); font-size: clamp(0.9rem, 2vw, 1rem);">{{ p.major }}</div>
-                </div>
-                {% endfor %}
+        {% if presidents %}
+        <h2>총학생회장단</h2>
+        <div class="org-leads">
+            {% for p in presidents %}
+            <div class="org-lead">
+                <span>{{ p.position }}</span>
+                <strong>{{ p.name }}</strong>
+                <small>{{ p.major or '' }}</small>
             </div>
+            {% endfor %}
         </div>
+        {% endif %}
 
-        <div style="display: flex; gap: clamp(40px, 8vw, 60px); align-items: stretch; flex-wrap: wrap;">
-            <!-- 본부 섹션 -->
-            <div style="flex: 1; min-width: 300px; display: flex; flex-direction: column;">
-                <h2 style="text-align: center; font-size: clamp(1.25rem, 3vw, 1.5rem); color: var(--ku-crimson); margin-bottom: clamp(28px, 5vw, 40px);">본부</h2>
-                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: clamp(16px, 3vw, 24px); flex: 1;">
-                    {% for h in heads %}
-                    {% if '중앙집행위원장' in h.position or '기획정책위원장' in h.position %}
-                    <div class="apple-card" style="text-align: center; padding: clamp(20px, 4vw, 24px); display: flex; flex-direction: column;">
-                        <div style="font-weight: 700; color: var(--ku-crimson); font-size: clamp(0.75rem, 1.7vw, 0.85rem); margin-bottom: 10px;">{{ h.position }}</div>
-                        <div style="font-size: clamp(1.15rem, 2.8vw, 1.4rem); font-weight: 800; margin-bottom: 4px;">{{ h.name }}</div>
-                        <div style="color: var(--text-secondary); font-size: clamp(0.85rem, 1.9vw, 0.9rem); margin-bottom: 16px;">{{ h.major }}</div>
-
-                        <div style="flex: 1;">
-                        <!-- 해당 위원장의 국서들 표시 -->
-                        {% if '중앙집행위원장' in h.position %}
-                            {% for dept_name in ['중앙집행위원회 사무국', '중앙집행위원회 재정국', '중앙집행위원회 미디어소통국'] %}
-                            {% if departments.get(dept_name) %}
-                            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-light);">
-                                <div style="font-weight: 600; color: var(--ku-crimson); font-size: 0.75rem; margin-bottom: 8px;">{{ dept_name.split(' ')[1] }}</div>
-                                <div style="display: flex; flex-direction: column; gap: 4px; align-items: center;">
-                                    {% for member in departments[dept_name] %}
-                                        {% if member.position in ['국장', '차장', '국원'] %}
-                                        <div style="font-size: 0.8rem; color: var(--text-primary); font-weight: {% if member.position == '국장' %}700{% else %}500{% endif %};">{{ member.position }} {{ member.name }}</div>
-                                        {% endif %}
-                                    {% endfor %}
-                                </div>
-                            </div>
-                            {% endif %}
-                            {% endfor %}
-                        {% elif '기획정책위원장' in h.position %}
-                            {% for dept_name in ['기획정책위원회 정책국', '기획정책위원회 문화기획국', '기획정책위원회 대외협력국'] %}
-                            {% if departments.get(dept_name) %}
-                            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-light);">
-                                <div style="font-weight: 600; color: var(--ku-crimson); font-size: 0.75rem; margin-bottom: 8px;">{{ dept_name.split(' ')[1] }}</div>
-                                <div style="display: flex; flex-direction: column; gap: 4px; align-items: center;">
-                                    {% for member in departments[dept_name] %}
-                                        {% if member.position in ['국장', '차장', '국원'] %}
-                                        <div style="font-size: 0.8rem; color: var(--text-primary); font-weight: {% if member.position == '국장' %}700{% else %}500{% endif %};">{{ member.position }} {{ member.name }}</div>
-                                        {% endif %}
-                                    {% endfor %}
-                                </div>
-                            </div>
-                            {% endif %}
-                            {% endfor %}
-                        {% endif %}
-                        </div>
-                    </div>
-                    {% endif %}
-                    {% endfor %}
-                </div>
+        {% if heads %}
+        <h2>위원장</h2>
+        <div class="org-grid">
+            {% for h in heads %}
+            <div class="org-member">
+                <span>{{ h.position }}</span>
+                <strong>{{ h.name }}</strong>
+                <small>{{ h.major or '' }}</small>
             </div>
-
-            <!-- 산하위원회 섹션 -->
-            <div style="flex: 1; min-width: 300px; display: flex; flex-direction: column;">
-                <h2 style="text-align: center; font-size: clamp(1.25rem, 3vw, 1.5rem); color: var(--ku-crimson); margin-bottom: clamp(28px, 5vw, 40px);">산하위원회</h2>
-                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: clamp(16px, 3vw, 24px); flex: 1;">
-                    <!-- 학생복지위원장 -->
-                    {% for h in heads %}
-                    {% if '학생복지위원장' in h.position %}
-                    <div class="apple-card" style="grid-column: 1 / -1; text-align: center; padding: clamp(20px, 4vw, 24px);">
-                        <div style="font-weight: 700; color: var(--ku-crimson); font-size: clamp(0.75rem, 1.7vw, 0.85rem); margin-bottom: 10px;">{{ h.position }}</div>
-                        <div style="font-size: clamp(1.15rem, 2.8vw, 1.4rem); font-weight: 800; margin-bottom: 4px;">{{ h.name }}</div>
-                        <div style="color: var(--text-secondary); font-size: clamp(0.85rem, 1.9vw, 0.9rem);">{{ h.major }}</div>
-                    </div>
-                    {% endif %}
-                    {% endfor %}
-
-                    <!-- 인권복지위원회 -->
-                    <div class="apple-card" style="text-align: center; padding: clamp(20px, 4vw, 24px); display: flex; flex-direction: column;">
-                        <div style="font-weight: 700; color: var(--ku-crimson); font-size: clamp(0.75rem, 1.7vw, 0.85rem); margin-bottom: 10px;">인권복지위원회</div>
-
-                        <div style="flex: 1;">
-                        <!-- 인권복지위원회 산하 국들 -->
-                        {% for dept_name in ['인권복지위원회 사무재정국', '인권복지위원회 기획국', '인권복지위원회 홍보국'] %}
-                        {% if departments.get(dept_name) %}
-                        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-light);">
-                            <div style="font-weight: 600; color: var(--ku-crimson); font-size: 0.75rem; margin-bottom: 8px;">{{ dept_name.split(' ')[1] if ' ' in dept_name else dept_name }}</div>
-                            <div style="display: flex; flex-direction: column; gap: 4px; align-items: center;">
-                                {% for member in departments[dept_name] %}
-                                    {% if member.position in ['국장', '차장', '국원'] %}
-                                    <div style="font-size: 0.8rem; color: var(--text-primary); font-weight: {% if member.position == '국장' %}700{% else %}500{% endif %};">{{ member.position }} {{ member.name }}</div>
-                                    {% endif %}
-                                {% endfor %}
-                            </div>
-                        </div>
-                        {% endif %}
-                        {% endfor %}
-                        </div>
-                    </div>
-
-                    <!-- 교육복지위원회 -->
-                    <div class="apple-card" style="text-align: center; padding: clamp(20px, 4vw, 24px); display: flex; flex-direction: column;">
-                        <div style="font-weight: 700; color: var(--ku-crimson); font-size: clamp(0.75rem, 1.7vw, 0.85rem); margin-bottom: 10px;">교육복지위원회</div>
-
-                        <div style="flex: 1;">
-                        <!-- 교육복지위원회 산하 국들 -->
-                        {% for dept_name in ['교육복지위원회 사무재정국', '교육복지위원회 기획국', '교육복지위원회 홍보국'] %}
-                        {% if departments.get(dept_name) %}
-                        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-light);">
-                            <div style="font-weight: 600; color: var(--ku-crimson); font-size: 0.75rem; margin-bottom: 8px;">{{ dept_name.split(' ')[1] if ' ' in dept_name else dept_name }}</div>
-                            <div style="display: flex; flex-direction: column; gap: 4px; align-items: center;">
-                                {% for member in departments[dept_name] %}
-                                    {% if member.position in ['국장', '차장', '국원'] %}
-                                    <div style="font-size: 0.8rem; color: var(--text-primary); font-weight: {% if member.position == '국장' %}700{% else %}500{% endif %};">{{ member.position }} {{ member.name }}</div>
-                                    {% endif %}
-                                {% endfor %}
-                            </div>
-                        </div>
-                        {% endif %}
-                        {% endfor %}
-                        </div>
-                    </div>
-                </div>
-            </div>
+            {% endfor %}
         </div>
+        {% endif %}
+
+        {# 회장단·위원장은 위에서 보여줬으므로 나머지 구성원만 부서별로 나열 #}
+        {% set ns = namespace(started=false) %}
+        {% for dept, members in departments.items() %}
+            {% set rest = [] %}
+            {% for m in members if '회장' not in (m.position or '') and '위원장' not in (m.position or '') %}{% set _ = rest.append(m) %}{% endfor %}
+            {% if rest %}
+                {% if not ns.started %}<h2>부서</h2><dl class="org-depts">{% set ns.started = true %}{% endif %}
+                <div>
+                    <dt>{{ dept }}</dt>
+                    <dd>{% for m in rest %}<span>{{ m.name }} <small>{{ m.position or '' }}</small></span>{% endfor %}</dd>
+                </div>
+            {% endif %}
+        {% endfor %}
+        {% if ns.started %}</dl>{% endif %}
     </div>
 
     <div id="view-detail" style="display: none;">
         {% for dept, members in departments.items() %}
-        <div style="margin-bottom: clamp(50px, 10vw, 80px);">
-            <h2 style="font-size: clamp(1.35rem, 3.5vw, 1.75rem); font-weight: 800; margin-bottom: clamp(24px, 5vw, 32px); padding-left: clamp(12px, 2.5vw, 16px); border-left: clamp(4px, 1vw, 6px) solid var(--ku-crimson);">{{ dept }}</h2>
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: clamp(16px, 3vw, 20px);">
-                {% for m in members %}
-                <div class="apple-card" style="padding: clamp(20px, 4vw, 24px);">
-                    <div style="font-weight: 700; color: var(--ku-crimson); font-size: clamp(0.75rem, 1.7vw, 0.8rem); margin-bottom: 8px;">{{ m.position }}</div>
-                    <div style="font-size: clamp(1.1rem, 2.5vw, 1.25rem); font-weight: 800; margin-bottom: 4px;">{{ m.name }}</div>
-                    <div style="color: var(--text-secondary); font-size: clamp(0.85rem, 1.9vw, 0.9rem);">{{ m.major }}</div>
-                    {% if '회장' in m.position or '위원장' in m.position %}
-                        {% if m.email %}
-                        <div style="margin-top: 12px; font-size: clamp(0.75rem, 1.7vw, 0.8rem); color: var(--text-secondary); border-top: 1px solid var(--border-light); padding-top: 12px; word-break: break-all;">
-                            <div>{{ m.email }}</div>
-                            {% if m.phone %}
-                            <div style="margin-top: 4px;">{{ m.phone }}</div>
-                            {% endif %}
-                        </div>
-                        {% endif %}
-                    {% else %}
-                        {% if m.email %}
-                        <div style="margin-top: 12px; font-size: clamp(0.75rem, 1.7vw, 0.8rem); color: var(--text-secondary); border-top: 1px solid var(--border-light); padding-top: 12px; word-break: break-all;">{{ m.email }}</div>
-                        {% endif %}
-                    {% endif %}
-                </div>
-                {% endfor %}
+        <h2>{{ dept }}</h2>
+        <div class="org-grid">
+            {% for m in members %}
+            <div class="org-member">
+                <span>{{ m.position }}</span>
+                <strong>{{ m.name }}</strong>
+                <small>{{ m.major or '' }}</small>
+                {% if m.email %}<small class="org-contact">{{ m.email }}</small>{% endif %}
+                {% if m.email and m.phone and ('회장' in (m.position or '') or '위원장' in (m.position or '')) %}<small>{{ m.phone }}</small>{% endif %}
             </div>
+            {% endfor %}
         </div>
         {% endfor %}
     </div>
+    {% else %}
+    <p class="empty-note">제39대 총학생회 조직도를 준비하고 있습니다.</p>
+    {% endif %}
 </div>
 
 <script>
-function switchView(mode) {
-    const simpleView = document.getElementById('view-simple');
-    const detailView = document.getElementById('view-detail');
-    const tabSimple = document.getElementById('tab-simple');
-    const tabDetail = document.getElementById('tab-detail');
-
-    if (mode === 'simple') {
-        simpleView.style.display = 'block';
-        detailView.style.display = 'none';
-        tabSimple.classList.add('active');
-        tabDetail.classList.remove('active');
-    } else {
-        simpleView.style.display = 'none';
-        detailView.style.display = 'block';
-        tabDetail.classList.add('active');
-        tabSimple.classList.remove('active');
-    }
+function switchView(view) {
+    ['simple', 'detail'].forEach(name => {
+        document.getElementById('view-' + name).style.display = name === view ? 'block' : 'none';
+        document.getElementById('tab-' + name).classList.toggle('active', name === view);
+    });
 }
 </script>
 {% endblock %}
