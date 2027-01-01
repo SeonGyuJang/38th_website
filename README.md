@@ -186,13 +186,13 @@ SECRET_KEY=your-secret-key-here
 FLASK_ENV=development
 \`\`\`
 
-## 38대와 39대 분리 운영
+## 38대와 39대 운영
 
 | | 38대 비범 | 39대 FLOW |
 |---|---|---|
 | 브랜치 | `claude/student-council-website-Qcy1V` (기본 브랜치) | `39th-flow` |
-| Supabase | 기존 프로젝트 | 새 프로젝트 |
-| Heroku | 기존 앱 | 새 앱 |
+| Supabase | 기존 프로젝트 | 38대와 같은 프로젝트 (38대 데이터는 비움) |
+| Heroku | `koreauniv-38th-website` | `kus-39th-flow` |
 
 두 브랜치는 서로 병합하지 않습니다. 39대 환경을 만드는 방법은 [39TH_SETUP.md](39TH_SETUP.md)를 보세요.
 
