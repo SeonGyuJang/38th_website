@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, session, send_from_directory, g
+from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, session, send_from_directory, g, abort
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from flask_compress import Compress
 from werkzeug.utils import secure_filename
@@ -1246,6 +1246,14 @@ def check_maintenance_mode():
     # 유지보수 모드가 활성화되어 있으면 유지보수 페이지로 리다이렉트
     if is_maintenance_mode():
         return render_template('maintenance.html'), 503
+
+@app.route('/39th')
+def flow_39th():
+    """차기(39대) 총학생회 홈페이지로 연결. 비밀번호는 39대 앱에서 확인한다."""
+    target = os.environ.get('FLOW_39TH_URL')
+    if not target:
+        abort(404)
+    return redirect(target)
 
 @app.route('/maintenance')
 def maintenance():
