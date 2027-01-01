@@ -1239,8 +1239,8 @@ def check_maintenance_mode():
             or request.path.startswith('/api/') or request.path.startswith('/schedules/')):
         return None
 
-    # 유지보수 페이지 자체는 항상 접근 가능
-    if request.path == '/maintenance':
+    # 유지보수 페이지와 39대 홈페이지 링크는 항상 접근 가능
+    if request.path in ('/maintenance', '/39th'):
         return None
 
     # 유지보수 모드가 활성화되어 있으면 유지보수 페이지로 리다이렉트
