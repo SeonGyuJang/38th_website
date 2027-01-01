@@ -374,7 +374,7 @@ def send_booking_submitted_user_email(booking):
           <tr><td style="padding: 12px 16px; font-weight: 700; color: #444; border-bottom: 1px solid #eee;">시간</td><td style="padding: 12px 16px; color: #1a1a1a; border-bottom: 1px solid #eee;"><strong>{booking['start_time']} ~ {booking['end_time']}</strong></td></tr>
           <tr><td style="padding: 12px 16px; font-weight: 700; color: #444;">사용 목적</td><td style="padding: 12px 16px; color: #1a1a1a;">{booking['purpose']}</td></tr>
         </table>
-        <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">문의사항은 dsng3419@korea.ac.kr로 연락주세요.</p>
+        <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">문의사항은 superseorin@naver.com로 연락주세요.</p>
       </div>
       <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
         <p style="color: #999; font-size: 12px; margin: 0;">© 2027 고려대학교 세종캠퍼스 제39대 총학생회 FLOW</p>
@@ -456,7 +456,7 @@ def send_booking_approved_email(booking):
           <tr><td style="padding: 12px 16px; font-weight: 700; color: #444;">사용 목적</td><td style="padding: 12px 16px; color: #1a1a1a;">{booking['purpose']}</td></tr>
         </table>
         {note_html}
-        <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">문의사항은 dsng3419@korea.ac.kr로 연락주세요.</p>
+        <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">문의사항은 superseorin@naver.com로 연락주세요.</p>
       </div>
       <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
         <p style="color: #999; font-size: 12px; margin: 0;">© 2027 고려대학교 세종캠퍼스 제39대 총학생회 FLOW</p>
@@ -487,7 +487,7 @@ def send_booking_rejected_email(booking):
           <tr><td style="padding: 12px 16px; font-weight: 700; color: #444;">시간</td><td style="padding: 12px 16px; color: #1a1a1a;">{booking['start_time']} ~ {booking['end_time']}</td></tr>
         </table>
         {note_html}
-        <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">문의사항은 dsng3419@korea.ac.kr로 연락주세요.</p>
+        <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">문의사항은 superseorin@naver.com로 연락주세요.</p>
       </div>
       <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
         <p style="color: #999; font-size: 12px; margin: 0;">© 2027 고려대학교 세종캠퍼스 제39대 총학생회 FLOW</p>
@@ -559,7 +559,7 @@ def send_booking_user_cancelled_email(booking):
           <tr><td style="padding: 12px 16px; font-weight: 700; color: #444; border-bottom: 1px solid #eee;">날짜</td><td style="padding: 12px 16px; color: #1a1a1a; border-bottom: 1px solid #eee;"><strong>{booking['booking_date']}</strong></td></tr>
           <tr><td style="padding: 12px 16px; font-weight: 700; color: #444;">시간</td><td style="padding: 12px 16px; color: #1a1a1a;"><strong>{booking['start_time']} ~ {booking['end_time']}</strong></td></tr>
         </table>
-        <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">재신청은 회의실 대관 페이지에서 하실 수 있습니다. 문의: dsng3419@korea.ac.kr</p>
+        <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">재신청은 회의실 대관 페이지에서 하실 수 있습니다. 문의: superseorin@naver.com</p>
       </div>
       <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
         <p style="color: #999; font-size: 12px; margin: 0;">© 2027 고려대학교 세종캠퍼스 제39대 총학생회 FLOW</p>
@@ -673,7 +673,7 @@ def send_inquiry_reply_email(inquiry, reply_text):
           <p style="color: #232323; font-size: 12px; font-weight: 700; margin: 0 0 8px 0; text-transform: uppercase; letter-spacing: 0.05em;">총학생회 답변</p>
           <p style="color: #1a1a1a; font-size: 15px; margin: 0; white-space: pre-wrap;">{reply_text}</p>
         </div>
-        <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">추가 문의사항이 있으시면 dsng3419@korea.ac.kr로 연락주세요.</p>
+        <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">추가 문의사항이 있으시면 superseorin@naver.com로 연락주세요.</p>
       </div>
       <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
         <p style="color: #999; font-size: 12px; margin: 0;">© 2027 고려대학교 세종캠퍼스 제39대 총학생회 FLOW</p>
