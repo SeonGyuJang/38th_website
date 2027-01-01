@@ -10,6 +10,8 @@ import httpx
 from supabase import create_client, Client
 from dotenv import load_dotenv
 
+from preview_db import EmptyClient
+
 # 중요: .env 파일이 존재할 때만 로드합니다. 
 # Heroku 서버에는 .env가 없어야 하며, 시스템 환경 변수(Config Vars)를 직접 사용하도록 합니다.
 if os.path.exists('.env'):
@@ -44,11 +46,18 @@ def _ensure_httpx_proxy_compat() -> None:
     httpx.Client._proxy_kwarg_patched = True
 
 
+def _use_empty_db() -> bool:
+    return os.getenv('PREVIEW_WITHOUT_DB') == 'true' and not os.getenv('SUPABASE_URL')
+
+
 def get_supabase_client() -> Client:
     """
     Supabase 클라이언트 인스턴스를 반환합니다. (anon key 사용)
     """
     global _supabase_client
+
+    if _supabase_client is None and _use_empty_db():
+        _supabase_client = EmptyClient()
 
     if _supabase_client is None:
         _ensure_httpx_proxy_compat()
@@ -73,6 +82,9 @@ def get_supabase_admin_client() -> Client:
     Supabase 관리자 클라이언트 인스턴스를 반환합니다. (service_role key 사용)
     """
     global _supabase_admin_client
+
+    if _supabase_admin_client is None and _use_empty_db():
+        _supabase_admin_client = EmptyClient()
 
     if _supabase_admin_client is None:
         _ensure_httpx_proxy_compat()

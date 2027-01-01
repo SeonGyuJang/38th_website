@@ -52,4 +52,17 @@ python app.py
 
 ## 6. 배포
 
-Heroku에 39대용 앱을 새로 만들고, `.env`와 같은 값을 Config Vars에 넣습니다. **Deploy** 탭에서 이 저장소를 연결하고 브랜치를 `39th-flow`로 고릅니다. 38대 앱의 설정은 바꾸지 않습니다.
+Heroku에 39대용 앱을 새로 만들고 `39th-flow` 브랜치를 배포합니다. Config Vars는 아래와 같습니다.
+
+| 이름 | 값 |
+|---|---|
+| `SECRET_KEY` | 새로 만든 값 (필수) |
+| `SITE_PASSWORD` | 공개 전 비밀번호. 지우면 누구나 볼 수 있게 됩니다 |
+| `PREVIEW_WITHOUT_DB` | Supabase를 만들기 전에만 `true`. 빈 화면으로 뜨고 저장은 막힙니다 |
+| `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | 39대 Supabase 값. 넣으면 미리보기 모드는 자동으로 꺼집니다 |
+
+이 저장소는 공개 상태이므로 비밀번호를 코드나 문서에 적지 마세요.
+
+## 7. 38대 사이트의 /39th 링크
+
+38대 앱의 Config Vars에 `FLOW_39TH_URL`(39대 앱 주소)을 넣으면 `/39th`가 39대의 비밀번호 화면으로 연결됩니다. 값을 지우면 링크가 닫힙니다.

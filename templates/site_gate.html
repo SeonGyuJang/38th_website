@@ -1,0 +1,15 @@
+{% extends "_standalone.html" %}
+{% block title %}비공개 미리보기{% endblock %}
+{% block content %}
+<h1>아직 공개 전인 홈페이지입니다</h1>
+<p>전달받은 비밀번호를 입력해 주세요.</p>
+{% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+<form method="POST" action="{{ url_for('site_gate') }}">
+    <input type="hidden" name="next" value="{{ target }}">
+    <div class="form-group">
+        <label class="form-label" for="password">비밀번호</label>
+        <input class="form-input" type="password" id="password" name="password" autocomplete="current-password" required autofocus>
+    </div>
+    <button type="submit" class="btn btn-invert standalone-submit">들어가기</button>
+</form>
+{% endblock %}

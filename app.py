@@ -7,6 +7,8 @@ from database import init_supabase
 from supabase_helpers import SupabaseHelper
 from storage_helper import storage
 from admin_user import AdminUser
+from preview_db import EmptyClient, block_writes
+from site_gate import init_site_gate
 from datetime import datetime, date, timedelta
 import tempfile
 import os
@@ -160,8 +162,13 @@ except ImportError:
 def inject_static_version():
     return {'static_ver': _STATIC_VER}
 
+# 공개 전 비밀번호 잠금 (SITE_PASSWORD가 있을 때만). 다른 before_request보다 먼저 등록한다
+init_site_gate(app)
+
 # Supabase 초기화
 init_supabase(app)
+if isinstance(app.supabase, EmptyClient):
+    block_writes(app)
 db_helper = SupabaseHelper()
 
 # Flask-Login 초기화
