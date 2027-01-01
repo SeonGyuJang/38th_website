@@ -1,0 +1,2 @@
+Heroku Config Var MAINTENANCE_MODE_FILE이 /app/maintenance_on.txt이면 점검 모드가 재시작 후에도 유지된다.
+점검을 끝내려면 그 Config Var를 삭제한다.
