@@ -527,7 +527,7 @@ def send_booking_cancelled_by_admin_email(booking, cancel_reason=None):
           <tr><td style="padding: 12px 16px; font-weight: 700; color: #444;">시간</td><td style="padding: 12px 16px; color: #1a1a1a;"><strong>{booking['start_time']} ~ {booking['end_time']}</strong></td></tr>
         </table>
         {reason_html}
-        <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">문의사항은 dsng3419@korea.ac.kr 또는 010-6598-6414로 연락주세요.</p>
+        <p style="color: #888; font-size: 13px; margin: 24px 0 0 0;">문의사항은 superseorin@naver.com 또는 010-9668-7528로 연락주세요.</p>
       </div>
       <div style="background: #f5f5f7; padding: 20px 40px; text-align: center;">
         <p style="color: #999; font-size: 12px; margin: 0;">© 2027 고려대학교 세종캠퍼스 제39대 총학생회 FLOW</p>
